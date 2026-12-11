@@ -1,10 +1,12 @@
 """Despliegue en un solo servicio (Render): URL de la base y frontend servido por la API."""
 
+import logging
+
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.config import Settings
-from app.main import servir_frontend
+from app.main import OcultarToken, servir_frontend
 
 
 def test_la_url_de_render_o_supabase_usa_el_driver_psycopg():
@@ -42,6 +44,8 @@ def test_sirve_la_aplicacion_y_sus_rutas_internas(tmp_path):
         assert "id=root" in r.text
         assert r.headers["cache-control"] == "no-cache"
 
+    assert client.head("/").status_code == 200  # Render y los monitores de disponibilidad usan HEAD
+
     r = client.get("/assets/index-abc123.js")
     assert r.status_code == 200 and "console.log" in r.text
     assert "immutable" in r.headers["cache-control"]
@@ -66,3 +70,16 @@ def test_sin_index_html_no_registra_la_ruta(tmp_path):
     app = FastAPI()
     servir_frontend(app, str(tmp_path / "no-existe"))
     assert TestClient(app).get("/").status_code == 404
+
+
+def test_el_token_del_canal_en_vivo_no_queda_en_los_registros():
+    registro = logging.LogRecord(
+        "uvicorn.access", logging.INFO, __file__, 1, '%s - "%s %s HTTP/%s" %d',
+        ("1.2.3.4:0", "GET", "/api/eventos?token=eyJhbGciOi.xyz.abc&otro=1", "1.1", 200), None,
+    )
+    assert OcultarToken().filter(registro) is True
+    mensaje = registro.getMessage()
+    assert "eyJhbGciOi" not in mensaje
+    assert "/api/eventos?token=[oculto]&otro=1" in mensaje
+    assert "uvicorn.access" in [n for n in logging.Logger.manager.loggerDict if n == "uvicorn.access"]
+    assert any(isinstance(f, OcultarToken) for f in logging.getLogger("uvicorn.access").filters)

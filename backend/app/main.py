@@ -1,4 +1,5 @@
 import logging
+import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -14,6 +15,25 @@ from .routers import actividades, auth, catalogos, estadisticas, metas
 from .seed import sembrar_si_vacio, sembrar_usuarios_demo
 
 log = logging.getLogger("bienestar")
+
+
+class OcultarToken(logging.Filter):
+    """El canal /api/eventos recibe el token en la URL (EventSource no envía cabeceras).
+
+    Este filtro lo reemplaza en el registro de accesos de uvicorn para que no quede guardado en los logs.
+    """
+
+    _PATRON = re.compile(r"((?:access_)?token=)[^&\s]+")
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple):
+            record.args = tuple(self._PATRON.sub(r"\1[oculto]", a) if isinstance(a, str) else a for a in record.args)
+        elif isinstance(record.msg, str):
+            record.msg = self._PATRON.sub(r"\1[oculto]", record.msg)
+        return True
+
+
+logging.getLogger("uvicorn.access").addFilter(OcultarToken())
 
 
 @asynccontextmanager
@@ -74,7 +94,7 @@ def servir_frontend(app: FastAPI, carpeta: str) -> None:
         log.warning("FRONTEND_DIST=%s no contiene index.html: la API no servirá la interfaz web.", carpeta)
         return
 
-    @app.get("/{ruta:path}", include_in_schema=False)
+    @app.api_route("/{ruta:path}", methods=["GET", "HEAD"], include_in_schema=False)
     def aplicacion_web(ruta: str):
         if ruta == "api" or ruta.startswith("api/"):
             raise HTTPException(status_code=404, detail="Recurso no encontrado.")

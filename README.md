@@ -8,6 +8,10 @@
 ![Supabase](https://img.shields.io/badge/Supabase-Auth%20%C2%B7%20RLS%20%C2%B7%20Realtime-3ECF8E?logo=supabase&logoColor=white)
 ![Playwright](https://img.shields.io/badge/E2E-Playwright-2EAD33?logo=playwright&logoColor=white)
 
+> **Versión publicada:** https://bienestar-aprendiz-gn6a.onrender.com · usuarios de prueba en la
+> [sección 2](#2-roles-y-credenciales-de-prueba) · API en `/docs`. Guía de arquitectura, metodología y tecnologías:
+> [`docs/GUIA.md`](docs/GUIA.md).
+
 **Bienestar al Aprendiz · SENA · Grupo 7.** Aplicación web para que el equipo de Bienestar registre sus
 actividades y la población impactada, y para que coordinación y directivos sigan los indicadores trimestrales
 **en tiempo real**, sin consolidar hojas de cálculo a mano.
@@ -18,7 +22,7 @@ actividades y la población impactada, y para que coordinación y directivos sig
   pantalla coincide con el PDF y el Excel exportados.
 - **En vivo.** Cuando un profesional registra una actividad, los KPIs, gráficos, ranking y listados de los
   demás usuarios se actualizan solos (Supabase Realtime).
-- **Verificable.** 107 pruebas de API, 57 de interfaz, 14 de extremo a extremo en navegador real, pruebas
+- **Verificable.** 113 pruebas de API, 57 de interfaz, 14 de extremo a extremo en navegador real, pruebas
   de RLS por rol e integración continua en cada cambio.
 
 | Historia | Módulo | Rol | Dónde |
@@ -41,14 +45,15 @@ actividades y la población impactada, y para que coordinación y directivos sig
 2. [Roles y credenciales de prueba](#2-roles-y-credenciales-de-prueba)
 3. [Estructura del repositorio](#3-estructura-del-repositorio)
 4. [Instalación y ejecución local](#4-instalación-y-ejecución-local)
-5. [Supabase (organización Apex): configuración y despliegue](#5-supabase-organización-apex-configuración-y-despliegue)
-6. [Pruebas](#6-pruebas)
-7. [Integración continua](#7-integración-continua)
-8. [Modelo de datos](#8-modelo-de-datos)
-9. [Reglas de negocio](#9-reglas-de-negocio)
-10. [API](#10-api)
-11. [Datos semilla y ejemplos de salida](#11-datos-semilla-y-ejemplos-de-salida)
-12. [Metodología SDD con Kiro y especificaciones](#12-metodología-sdd-con-kiro-y-especificaciones)
+5. [Despliegue en Render (versión publicada)](#5-despliegue-en-render-versión-publicada)
+6. [Supabase (organización Apex): configuración y despliegue](#6-supabase-organización-apex-configuración-y-despliegue)
+7. [Pruebas](#7-pruebas)
+8. [Integración continua](#8-integración-continua)
+9. [Modelo de datos](#9-modelo-de-datos)
+10. [Reglas de negocio](#10-reglas-de-negocio)
+11. [API](#11-api)
+12. [Datos semilla y ejemplos de salida](#12-datos-semilla-y-ejemplos-de-salida)
+13. [Metodología SDD con Kiro y especificaciones](#13-metodología-sdd-con-kiro-y-especificaciones)
 
 ---
 
@@ -160,8 +165,8 @@ Requisitos completos AR-1…AR-14: [`specs/auth-roles.spec.md`](specs/auth-roles
 ## 3. Estructura del repositorio
 
 ```
-.github/workflows/ci.yml     # Integración continua: 6 jobs (sección 7)
-.kiro/                       # Metodología SDD con Kiro: steering, spec del producto y hooks (sección 12)
+.github/workflows/ci.yml     # Integración continua: 7 jobs (sección 8)
+.kiro/                       # Metodología SDD con Kiro: steering, spec del producto y hooks (sección 13)
 specs/                       # Especificaciones transversales y pruebas de aceptación de punta a punta
   auth-roles.spec.md         #   Autenticación y RBAC: roles, matriz, requisitos AR-1…AR-14
   realtime-sync.spec.md      #   Tiempo real: requisitos RT-1…RT-7, diagrama de secuencia, formato de eventos
@@ -178,6 +183,9 @@ ci/                          # Despliegue y verificación de Supabase
   *.test.mjs                 #   Pruebas de los dos scripts con Supabase simulado
   supabase-shim.sql          #   Solo CI: imita roles y auth.users de Supabase sobre PostgreSQL
   test-rls.sql               #   Solo CI: pruebas de las políticas RLS por rol
+Dockerfile                   # Imagen de producción: compila la interfaz y la sirve junto con la API
+render.yaml                  # Blueprint de Render: PostgreSQL + servicio web (sección 5)
+docs/GUIA.md                 # Guía breve: arquitectura, metodología y tecnologías
 package.json                 # Pruebas E2E (Playwright) y de scripts de CI
 playwright.config.ts         # Levanta API + frontend en modo local para las pruebas E2E
 scripts/verificar.mjs        # Verificaciones locales (las usan los hooks de Kiro)
@@ -274,7 +282,64 @@ npm install
 npx playwright install chromium
 ```
 
-## 5. Supabase (organización Apex): configuración y despliegue
+## 5. Despliegue en Render (versión publicada)
+
+La aplicación está publicada en **https://bienestar-aprendiz-gn6a.onrender.com**. Una sola dirección sirve:
+
+- la interfaz;
+- la API, en `/api`;
+- la documentación interactiva de la API, en `/docs`.
+
+La infraestructura está descrita como código en [`render.yaml`](render.yaml), un Blueprint de Render:
+
+| Recurso (workspace «Proyectos») | Configuración |
+|---|---|
+| Servicio web `bienestar-aprendiz-gn6a` | Imagen de [`Dockerfile`](Dockerfile), plan gratuito, región Virginia, comprobación de salud en `/api/health` |
+| Base de datos `bienestar-db-gn6a` | PostgreSQL 16, plan gratuito, sin acceso desde internet (`ipAllowList: []`) |
+| Variables | `DATABASE_URL` viene de la base; `JWT_SECRET` lo genera Render; `AUTH_MODE=local`; semilla y usuarios demo activos |
+
+**Cómo funciona la imagen.** El `Dockerfile` tiene dos etapas:
+
+1. Node compila la interfaz.
+2. Python instala la API, copia la interfaz compilada y la sirve con `FRONTEND_DIST`. Las rutas de React Router
+   reciben `index.html`. La API corre con un usuario sin privilegios.
+
+El token del canal en vivo se oculta en el registro de accesos.
+
+**Cómo se publica un cambio.**
+
+1. Se sube a `main`, directamente o con un pull request.
+2. GitHub Actions ejecuta los 7 jobs del CI.
+3. Con todo en verde (`autoDeployTrigger: checksPass`), Render construye la imagen y la publica.
+
+Si la nueva versión no responde en `/api/health`, Render mantiene la anterior. Los cambios en `render.yaml` se
+aplican solos (Blueprint con sincronización automática).
+
+**Probar la imagen en local:**
+
+```bash
+docker build -t bienestar-aprendiz .
+```
+
+```bash
+docker run --rm -p 10000:10000 -e DATABASE_URL=sqlite:////tmp/demo.db -e JWT_SECRET=un-secreto-de-al-menos-32-caracteres bienestar-aprendiz
+```
+
+Luego abra http://localhost:10000.
+
+**Límites del plan gratuito.**
+
+- El servicio se apaga tras 15 minutos sin visitas. La primera visita después tarda cerca de un minuto.
+- La base de datos gratuita vence el **10 de enero de 2027** (30 días). Antes de esa fecha, cámbiela a un plan de
+  pago en el panel de Render (*bienestar-db-gn6a → Upgrade*); si no, se pierden los datos registrados.
+
+**Modo Supabase.** Para pasar al modo Supabase (organización Apex), siga la sección 6.
+
+1. Cambie `AUTH_MODE` y `DATABASE_URL` del servicio.
+2. Defina `SUPABASE_URL`.
+3. Compile la interfaz con `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+
+## 6. Supabase (organización Apex): configuración y despliegue
 
 En producción el sistema usa un proyecto de Supabase de la organización **Apex**:
 
@@ -287,7 +352,7 @@ En producción el sistema usa un proyecto de Supabase de la organización **Apex
 La API FastAPI se conecta a ese mismo Postgres. Todo el despliegue de la base es un solo comando idempotente:
 `ci/deploy-supabase.sh`.
 
-### 5.1 Crear el proyecto dentro de la organización Apex
+### 6.1 Crear el proyecto dentro de la organización Apex
 
 1. Entre a https://supabase.com/dashboard. En el selector de organización de la parte superior elija
    **Apex**. Si no existe, créela con *New organization* y nómbrela `Apex`.
@@ -312,7 +377,7 @@ La API FastAPI se conecta a ese mismo Postgres. Todo el despliegue de la base es
    supabase link --project-ref <ref>
    ```
 
-### 5.2 Reunir los datos del proyecto
+### 6.2 Reunir los datos del proyecto
 
 | Dato | Dónde está en el panel | Variable |
 |---|---|---|
@@ -325,7 +390,7 @@ La API FastAPI se conecta a ese mismo Postgres. Todo el despliegue de la base es
 > La clave secreta salta todas las políticas RLS. Va solo en `ci/.env` (ignorado por git) o en los secretos
 > del CI, nunca en el frontend ni en el repositorio.
 
-### 5.3 Desplegar la base de datos
+### 6.3 Desplegar la base de datos
 
 El despliegue necesita el cliente `psql` (paquete `postgresql-client`), `curl` y Node.js.
 
@@ -369,7 +434,7 @@ where email = 'coordinador.demo@example.com';
 
 Al actualizar `raw_app_meta_data`, el trigger `al_actualizar_usuario` crea o actualiza el perfil.
 
-### 5.4 Configurar y desplegar la API
+### 6.4 Configurar y desplegar la API
 
 `backend/.env` (o las variables del servicio donde se despliegue, por ejemplo Render o Railway):
 
@@ -388,7 +453,7 @@ CORS_ORIGINS=https://<dominio-del-frontend>
   (*Project Settings → JWT Keys*).
 - Comando de arranque: `uvicorn app.main:app --host 0.0.0.0 --port $PORT` desde `backend/`.
 
-### 5.5 Configurar y publicar el frontend
+### 6.5 Configurar y publicar el frontend
 
 `frontend/.env.local` (o las variables del hosting, por ejemplo Vercel o Netlify):
 
@@ -405,7 +470,7 @@ cd frontend && npm run build      # publica la carpeta frontend/dist
 Con esas dos variables el login usa Supabase Auth y los gráficos se actualizan con Supabase Realtime. El panel
 de usuario muestra **En vivo** cuando la suscripción está activa.
 
-### 5.6 Verificar el proyecto
+### 6.6 Verificar el proyecto
 
 ```bash
 set -a && . ci/.env && set +a && node ci/healthcheck.js
@@ -426,14 +491,14 @@ Salida esperada: una línea `✔` por verificación.
 
 Códigos de salida: `0` todo bien, `1` alguna verificación falló, `2` falta configuración.
 
-## 6. Pruebas
+## 7. Pruebas
 
 Todas las suites deben terminar en verde (100 % aprobadas). Los comandos se ejecutan desde la raíz del
 repositorio, con las dependencias instaladas (sección 4).
 
 | Suite | Qué verifica | Comando | Resultado esperado |
 |---|---|---|---|
-| **API** (pytest) | PA-01…PA-06; autenticación y roles; periodos; listado | `cd backend && pytest` | 102 aprobadas, 5 omitidas (requieren PostgreSQL, ver abajo) |
+| **API** (pytest) | PA-01…PA-06; autenticación y roles; periodos; listado; despliegue | `cd backend && pytest` | 108 aprobadas, 5 omitidas (requieren PostgreSQL, ver abajo) |
 | **Interfaz** (Vitest + Testing Library) | `useAuth`, `useRealtimeActivities`, `useQuarterlyMetrics`, validación del login y de actividades, PDF y Excel reales | `cd frontend && npm test` | 57 aprobadas |
 | **Tipos** | TypeScript estricto | `cd frontend && npm run typecheck` | sin errores |
 | **Extremo a extremo** (Playwright) | En un navegador real: login, roles, PA-01…PA-06, descargas, tiempo real con dos usuarios | `npm run test:e2e` | 14 aprobadas |
@@ -515,10 +580,10 @@ Qué hace cada comando:
 | Login | Acceso por rol | `test_auth_roles.py`, `useAuth.test.tsx`, `validacion.test.ts`, `ci/test-rls.sql` | Validación, credenciales erróneas, retorno a la ruta pedida, menú por rol, sesión persistente y cierre |
 | Tiempo real | Sincronización | `test_auth_roles.py` (eventos), `useRealtimeActivities.test.tsx` | Dos navegadores: uno registra y el otro ve subir los KPIs y la fila nueva sin recargar; la eliminación también se propaga |
 
-## 7. Integración continua
+## 8. Integración continua
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en cada push a `main` y en cada pull
-request.
+request. Render publica `main` solo cuando los 7 jobs terminan en verde.
 
 | Job | Qué hace |
 |---|---|
@@ -528,6 +593,7 @@ request.
 | Scripts de CI | `shellcheck` y pruebas de `ci/healthcheck.js` |
 | Frontend | Verificación de tipos, Vitest y compilación de producción |
 | E2E (Playwright) | Login, roles, PA-01…PA-06 y tiempo real en Chromium; si falla, publica el reporte como artefacto |
+| Imagen de producción (Docker) | Construye la imagen que despliega Render y comprueba que sirve la API, la interfaz y el login |
 
 El job **Supabase · esquema, RLS por rol y despliegue**:
 
@@ -536,7 +602,7 @@ El job **Supabase · esquema, RLS por rol y despliegue**:
 3. ejecuta `ci/test-rls.sql` y `test_esquema_sql.py`;
 4. ejecuta la prueba de punta a punta del script de despliegue.
 
-## 8. Modelo de datos
+## 9. Modelo de datos
 
 ```mermaid
 erDiagram
@@ -595,7 +661,7 @@ erDiagram
 - **Cobertura (HU-02).** Una fila por programa impactado, con restricción única `(actividad, programa)`.
 - **Meta.** Meta trimestral de actividades y aprendices por dimensión; es el insumo del cumplimiento.
 
-## 9. Reglas de negocio
+## 10. Reglas de negocio
 
 | Tema | Decisión implementada |
 |---|---|
@@ -621,7 +687,7 @@ erDiagram
 - Participación % = aprendices del grupo ÷ total × 100.
 - Cumplimiento % = aprendices logrados ÷ meta × 100.
 
-## 10. API
+## 11. API
 
 Documentación interactiva en `/docs` (Swagger). Todas las rutas, salvo las tres públicas, requieren
 `Authorization: Bearer <token>`.
@@ -653,7 +719,7 @@ Formato de errores:
 | `401` | Sin sesión o sesión vencida | `{"detail": "..."}` |
 | `403` | El rol no tiene el permiso | `{"detail": "..."}` |
 
-## 11. Datos semilla y ejemplos de salida
+## 12. Datos semilla y ejemplos de salida
 
 Si la base está vacía, al iniciar se cargan (`backend/app/seed.py`):
 
@@ -677,7 +743,7 @@ Ejemplos de salida:
 |---|---|
 | ![Registro](docs/capturas/registro.png) | ![Informe](docs/capturas/informe.png) |
 
-## 12. Metodología SDD con Kiro y especificaciones
+## 13. Metodología SDD con Kiro y especificaciones
 
 El proyecto sigue *Spec-Driven Development* (Anexo A del análisis de Fase 1). Para que Kiro cargue la
 configuración, abra en Kiro la carpeta raíz del repositorio.
@@ -701,5 +767,5 @@ Hooks de `verificaciones.json`:
 | Frontend | Verificación de tipos y Vitest |
 | `ci/` | Pruebas de los scripts |
 
-Todo cambio empieza por la spec correspondiente y termina con las suites de la sección 6 en verde (ver
+Todo cambio empieza por la spec correspondiente y termina con las suites de la sección 7 en verde (ver
 `workflow.md`).
