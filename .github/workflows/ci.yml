@@ -198,3 +198,26 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  docker:
+    name: Imagen de producción · Docker (la que despliega Render)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Construir la imagen
+        run: docker build -t bienestar-aprendiz:ci .
+      - name: La imagen arranca y sirve la API y la interfaz
+        run: |
+          docker run -d --name app -p 10000:10000 \
+            -e DATABASE_URL=sqlite:////tmp/ci.db \
+            -e JWT_SECRET=secreto-de-prueba-del-contenedor-0123456789 \
+            bienestar-aprendiz:ci
+          for _ in $(seq 1 30); do curl -sf http://localhost:10000/api/health && break; sleep 1; done
+          curl -sf http://localhost:10000/api/health
+          curl -sf http://localhost:10000/indicadores | grep -q 'id="root"'
+          curl -sf -X POST http://localhost:10000/api/auth/login -H 'content-type: application/json' \
+            -d '{"email":"coordinador.demo@example.com","password":"Bienestar2026!"}' | grep -q access_token
+      - name: Registro del contenedor
+        if: always()
+        run: docker logs app || true

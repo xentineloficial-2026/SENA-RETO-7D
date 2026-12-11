@@ -1,6 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -31,6 +32,20 @@ class Settings(BaseSettings):
     # Muestra en el login los botones de acceso rápido por rol. Desactívelo en producción.
     demo_usuarios: bool = True
     demo_password: str = "Bienestar2026!"
+
+    # --- Interfaz web ---------------------------------------------------------
+    # Carpeta con el frontend compilado (frontend/dist). Si se define, la API también sirve la
+    # aplicación web en la misma URL (despliegue de un solo servicio, por ejemplo en Render).
+    frontend_dist: str = ""
+
+    @field_validator("database_url")
+    @classmethod
+    def _usar_psycopg(cls, url: str) -> str:
+        """Acepta la URL tal como la entregan Render o Supabase (postgres:// o postgresql://)."""
+        for prefijo in ("postgres://", "postgresql://"):
+            if url.startswith(prefijo):
+                return "postgresql+psycopg://" + url[len(prefijo):]
+        return url
 
     @property
     def cors_origin_list(self) -> list[str]:

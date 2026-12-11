@@ -19,6 +19,8 @@ specs/                     # Especificaciones transversales y pruebas de aceptac
   realtime-sync.spec.md    # Sincronización en tiempo real (requisitos RT-*)
   acceptance-tests.spec.ts # Playwright: login, roles, PA-01…PA-06 y tiempo real
 playwright.config.ts       # Levanta API + frontend en modo local para las pruebas E2E
+Dockerfile                 # Imagen de producción: compila el frontend y lo sirve junto con la API
+render.yaml                # Blueprint de Render: base PostgreSQL + servicio web (infraestructura como código)
 sql/                       # Scripts para el SQL Editor de Supabase (organización Apex)
   001_esquema.sql          # Tablas, restricciones, índices, triggers (perfil desde auth.users)
   002_rls.sql              # Row Level Security por rol

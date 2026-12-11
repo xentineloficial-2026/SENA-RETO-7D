@@ -1,8 +1,10 @@
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from sqlalchemy.exc import IntegrityError
 
 from .config import get_settings
@@ -59,3 +61,30 @@ app.include_router(metas.router)
 @app.get("/api/health", tags=["Sistema"])
 def health():
     return {"status": "ok"}
+
+
+def servir_frontend(app: FastAPI, carpeta: str) -> None:
+    """Sirve el frontend compilado y devuelve index.html en las rutas de la aplicación (React Router).
+
+    Se registra después de la API: /api/*, /docs y /openapi.json conservan sus respuestas.
+    """
+    raiz = Path(carpeta).resolve()
+    indice = raiz / "index.html"
+    if not indice.is_file():
+        log.warning("FRONTEND_DIST=%s no contiene index.html: la API no servirá la interfaz web.", carpeta)
+        return
+
+    @app.get("/{ruta:path}", include_in_schema=False)
+    def aplicacion_web(ruta: str):
+        if ruta == "api" or ruta.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Recurso no encontrado.")
+        archivo = (raiz / ruta).resolve()
+        if ruta and archivo.is_relative_to(raiz) and archivo.is_file():
+            # Los archivos de assets/ llevan un hash en el nombre: se pueden guardar en caché sin límite.
+            cache = "public, max-age=31536000, immutable" if ruta.startswith("assets/") else "no-cache"
+            return FileResponse(archivo, headers={"Cache-Control": cache})
+        return FileResponse(indice, headers={"Cache-Control": "no-cache"})
+
+
+if get_settings().frontend_dist:
+    servir_frontend(app, get_settings().frontend_dist)

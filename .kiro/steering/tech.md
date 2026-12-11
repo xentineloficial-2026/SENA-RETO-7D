@@ -19,6 +19,7 @@ inclusion: always
 | Exportación | jsPDF 4 + jspdf-autotable 5 (PDF) · write-excel-file 4 (Excel) | — |
 | Autenticación | Supabase Auth (`@supabase/supabase-js` 2) · PyJWT 2 con `[crypto]` (validación JWKS) | supabase-js 2.120, PyJWT 2.8 |
 | Tiempo real | Supabase Realtime (`postgres_changes`) · SSE de la API en modo local | — |
+| Despliegue | Docker (imagen única API + interfaz) · Render Blueprint (`render.yaml`) · PostgreSQL 16 de Render | — |
 | Pruebas | pytest + httpx (API) · Vitest + Testing Library (frontend) · Playwright (E2E) · node:test (scripts) | pytest 8, Vitest 5, Playwright 1.63 |
 
 No se usa SheetJS (`xlsx`) desde npm: la versión publicada allí tiene vulnerabilidades sin corregir.

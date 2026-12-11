@@ -1,0 +1,17 @@
+.git
+.github
+.kiro
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+frontend/dist
+**/*.db
+**/.env
+**/.env.*
+!**/.env.example
+**/.secreto_jwt_local
+test-results
+playwright-report
+blob-report
+docs
