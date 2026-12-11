@@ -1,0 +1,736 @@
+{
+    "periodo": {
+        "anio": 2026,
+        "trimestre": 2,
+        "etiqueta": "2026-Q2",
+        "nombre": "Q2 (abril - junio)",
+        "fecha_inicio": "2026-04-01",
+        "fecha_fin": "2026-06-30"
+    },
+    "filtros_aplicados": {},
+    "generado_en": "2026-12-11T17:31:46.499247+00:00",
+    "totales": {
+        "actividades": 5,
+        "aprendices": 724,
+        "fichas": 42,
+        "promedio_aprendices_actividad": 144.8,
+        "promedio_aprendices_ficha": 17.24,
+        "promedio_fichas_actividad": 8.4,
+        "actividades_sin_cobertura": 0,
+        "programas_impactados": 12,
+        "coordinaciones_impactadas": 5,
+        "dimensiones_atendidas": 4
+    },
+    "comparativo": {
+        "periodo": "2026-Q1",
+        "actividades": 5,
+        "aprendices": 548,
+        "fichas": 53
+    },
+    "por_dimension": [
+        {
+            "id": 1,
+            "nombre": "Salud",
+            "actividades": 1,
+            "aprendices": 78,
+            "fichas": 5,
+            "promedio_aprendices_actividad": 78.0,
+            "promedio_aprendices_ficha": 15.6,
+            "participacion_pct": 10.8
+        },
+        {
+            "id": 2,
+            "nombre": "Cultura",
+            "actividades": 1,
+            "aprendices": 38,
+            "fichas": 2,
+            "promedio_aprendices_actividad": 38.0,
+            "promedio_aprendices_ficha": 19.0,
+            "participacion_pct": 5.2
+        },
+        {
+            "id": 3,
+            "nombre": "Deporte y Recreaci\u00f3n",
+            "actividades": 1,
+            "aprendices": 176,
+            "fichas": 13,
+            "promedio_aprendices_actividad": 176.0,
+            "promedio_aprendices_ficha": 13.54,
+            "participacion_pct": 24.3
+        },
+        {
+            "id": 4,
+            "nombre": "Liderazgo y Responsabilidad Social",
+            "actividades": 2,
+            "aprendices": 432,
+            "fichas": 22,
+            "promedio_aprendices_actividad": 216.0,
+            "promedio_aprendices_ficha": 19.64,
+            "participacion_pct": 59.7
+        },
+        {
+            "id": 5,
+            "nombre": "Permanencia y Apoyo Socioecon\u00f3mico",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        }
+    ],
+    "por_coordinacion": [
+        {
+            "id": 5,
+            "nombre": "Coordinaci\u00f3n Acad\u00e9mica Agropecuaria",
+            "actividades": 4,
+            "aprendices": 165,
+            "fichas": 9,
+            "promedio_aprendices_actividad": 41.25,
+            "promedio_aprendices_ficha": 18.33,
+            "participacion_pct": 22.8
+        },
+        {
+            "id": 3,
+            "nombre": "Coordinaci\u00f3n Acad\u00e9mica de Comercio y Servicios",
+            "actividades": 4,
+            "aprendices": 199,
+            "fichas": 11,
+            "promedio_aprendices_actividad": 49.75,
+            "promedio_aprendices_ficha": 18.09,
+            "participacion_pct": 27.5
+        },
+        {
+            "id": 2,
+            "nombre": "Coordinaci\u00f3n Acad\u00e9mica de Industria",
+            "actividades": 3,
+            "aprendices": 168,
+            "fichas": 11,
+            "promedio_aprendices_actividad": 56.0,
+            "promedio_aprendices_ficha": 15.27,
+            "participacion_pct": 23.2
+        },
+        {
+            "id": 4,
+            "nombre": "Coordinaci\u00f3n Acad\u00e9mica de Salud",
+            "actividades": 2,
+            "aprendices": 70,
+            "fichas": 4,
+            "promedio_aprendices_actividad": 35.0,
+            "promedio_aprendices_ficha": 17.5,
+            "participacion_pct": 9.7
+        },
+        {
+            "id": 1,
+            "nombre": "Coordinaci\u00f3n Acad\u00e9mica de Teleinform\u00e1tica",
+            "actividades": 2,
+            "aprendices": 122,
+            "fichas": 7,
+            "promedio_aprendices_actividad": 61.0,
+            "promedio_aprendices_ficha": 17.43,
+            "participacion_pct": 16.9
+        }
+    ],
+    "por_tipo": [
+        {
+            "id": 4,
+            "nombre": "Atenci\u00f3n Individual",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        },
+        {
+            "id": 2,
+            "nombre": "Charla",
+            "actividades": 1,
+            "aprendices": 78,
+            "fichas": 5,
+            "promedio_aprendices_actividad": 78.0,
+            "promedio_aprendices_ficha": 15.6,
+            "participacion_pct": 10.8
+        },
+        {
+            "id": 3,
+            "nombre": "Evento Masivo",
+            "actividades": 2,
+            "aprendices": 432,
+            "fichas": 22,
+            "promedio_aprendices_actividad": 216.0,
+            "promedio_aprendices_ficha": 19.64,
+            "participacion_pct": 59.7
+        },
+        {
+            "id": 6,
+            "nombre": "Jornada",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        },
+        {
+            "id": 1,
+            "nombre": "Taller",
+            "actividades": 1,
+            "aprendices": 38,
+            "fichas": 2,
+            "promedio_aprendices_actividad": 38.0,
+            "promedio_aprendices_ficha": 19.0,
+            "participacion_pct": 5.2
+        },
+        {
+            "id": 5,
+            "nombre": "Torneo",
+            "actividades": 1,
+            "aprendices": 176,
+            "fichas": 13,
+            "promedio_aprendices_actividad": 176.0,
+            "promedio_aprendices_ficha": 13.54,
+            "participacion_pct": 24.3
+        }
+    ],
+    "por_programa": [
+        {
+            "id": 1,
+            "nombre": "An\u00e1lisis y Desarrollo de Software",
+            "nivel": "Tecn\u00f3logo",
+            "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Teleinform\u00e1tica",
+            "aprendices": 122,
+            "fichas": 7,
+            "actividades": 2,
+            "participacion_pct": 16.9
+        },
+        {
+            "id": 7,
+            "nombre": "Contabilizaci\u00f3n de Operaciones Comerciales y Financieras",
+            "nivel": "T\u00e9cnico",
+            "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Comercio y Servicios",
+            "aprendices": 110,
+            "fichas": 5,
+            "actividades": 2,
+            "participacion_pct": 15.2
+        },
+        {
+            "id": 4,
+            "nombre": "Mantenimiento Electromec\u00e1nico Industrial",
+            "nivel": "Tecn\u00f3logo",
+            "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Industria",
+            "aprendices": 110,
+            "fichas": 7,
+            "actividades": 2,
+            "participacion_pct": 15.2
+        },
+        {
+            "id": 13,
+            "nombre": "Producci\u00f3n Agropecuaria",
+            "nivel": "T\u00e9cnico",
+            "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica Agropecuaria",
+            "aprendices": 105,
+            "fichas": 6,
+            "actividades": 3,
+            "participacion_pct": 14.5
+        },
+        {
+            "id": 9,
+            "nombre": "Gesti\u00f3n Log\u00edstica",
+            "nivel": "Tecn\u00f3logo",
+            "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Comercio y Servicios",
+            "aprendices": 71,
+            "fichas": 5,
+            "actividades": 2,
+            "participacion_pct": 9.8
+        },
+        {
+            "id": 10,
+            "nombre": "Enfermer\u00eda",
+            "nivel": "T\u00e9cnico",
+            "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Salud",
+            "aprendices": 50,
+            "fichas": 3,
+            "actividades": 1,
+            "participacion_pct": 6.9
+        },
+        {
+            "id": 14,
+            "nombre": "Gesti\u00f3n de Recursos Naturales",
+            "nivel": "Tecn\u00f3logo",
+            "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica Agropecuaria",
+            "aprendices": 40,
+            "fichas": 2,
+            "actividades": 2,
+            "participacion_pct": 5.5
+        },
+        {
+            "id": 6,
+            "nombre": "Mecanizado de Productos Metalmec\u00e1nicos",
+            "nivel": "T\u00e9cnico",
+            "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Industria",
+            "aprendices": 30,
+            "fichas": 2,
+            "actividades": 1,
+            "participacion_pct": 4.1
+        },
+        {
+            "id": 5,
+            "nombre": "Soldadura de Productos Met\u00e1licos en Platina",
+            "nivel": "T\u00e9cnico",
+            "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Industria",
+            "aprendices": 28,
+            "fichas": 2,
+            "actividades": 1,
+            "participacion_pct": 3.9
+        },
+        {
+            "id": 11,
+            "nombre": "Atenci\u00f3n Integral a la Primera Infancia",
+            "nivel": "T\u00e9cnico",
+            "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Salud",
+            "aprendices": 20,
+            "fichas": 1,
+            "actividades": 1,
+            "participacion_pct": 2.8
+        },
+        {
+            "id": 15,
+            "nombre": "Producci\u00f3n de Especies Menores",
+            "nivel": "T\u00e9cnico",
+            "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica Agropecuaria",
+            "aprendices": 20,
+            "fichas": 1,
+            "actividades": 1,
+            "participacion_pct": 2.8
+        },
+        {
+            "id": 8,
+            "nombre": "Asistencia Administrativa",
+            "nivel": "T\u00e9cnico",
+            "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Comercio y Servicios",
+            "aprendices": 18,
+            "fichas": 1,
+            "actividades": 1,
+            "participacion_pct": 2.5
+        }
+    ],
+    "ranking": [
+        {
+            "posicion": 1,
+            "id": 28,
+            "nombre": "Elecci\u00f3n de representantes de aprendices",
+            "dimension": "Liderazgo y Responsabilidad Social",
+            "tipo_actividad": "Evento Masivo",
+            "fecha": "2026-04-15",
+            "periodo": "2026-Q2",
+            "aprendices": 305,
+            "fichas": 15
+        },
+        {
+            "posicion": 2,
+            "id": 31,
+            "nombre": "Copa Bienestar de f\u00fatbol sala",
+            "dimension": "Deporte y Recreaci\u00f3n",
+            "tipo_actividad": "Torneo",
+            "fecha": "2026-05-27",
+            "periodo": "2026-Q2",
+            "aprendices": 176,
+            "fichas": 13
+        },
+        {
+            "posicion": 3,
+            "id": 32,
+            "nombre": "Feria de emprendimiento social",
+            "dimension": "Liderazgo y Responsabilidad Social",
+            "tipo_actividad": "Evento Masivo",
+            "fecha": "2026-06-10",
+            "periodo": "2026-Q2",
+            "aprendices": 127,
+            "fichas": 7
+        },
+        {
+            "posicion": 4,
+            "id": 30,
+            "nombre": "Charla sobre h\u00e1bitos de vida saludable",
+            "dimension": "Salud",
+            "tipo_actividad": "Charla",
+            "fecha": "2026-05-13",
+            "periodo": "2026-Q2",
+            "aprendices": 78,
+            "fichas": 5
+        },
+        {
+            "posicion": 5,
+            "id": 29,
+            "nombre": "Taller de teatro y expresi\u00f3n corporal",
+            "dimension": "Cultura",
+            "tipo_actividad": "Taller",
+            "fecha": "2026-04-29",
+            "periodo": "2026-Q2",
+            "aprendices": 38,
+            "fichas": 2
+        }
+    ],
+    "cumplimiento": {
+        "disponible": true,
+        "motivo": null,
+        "items": [
+            {
+                "id": 1,
+                "nombre": "Salud",
+                "meta_actividades": 2,
+                "actividades": 1,
+                "cumplimiento_actividades_pct": 50.0,
+                "meta_aprendices": 150,
+                "aprendices": 78,
+                "cumplimiento_aprendices_pct": 52.0
+            },
+            {
+                "id": 2,
+                "nombre": "Cultura",
+                "meta_actividades": 1,
+                "actividades": 1,
+                "cumplimiento_actividades_pct": 100.0,
+                "meta_aprendices": 120,
+                "aprendices": 38,
+                "cumplimiento_aprendices_pct": 31.7
+            },
+            {
+                "id": 3,
+                "nombre": "Deporte y Recreaci\u00f3n",
+                "meta_actividades": 1,
+                "actividades": 1,
+                "cumplimiento_actividades_pct": 100.0,
+                "meta_aprendices": 120,
+                "aprendices": 176,
+                "cumplimiento_aprendices_pct": 146.7
+            },
+            {
+                "id": 4,
+                "nombre": "Liderazgo y Responsabilidad Social",
+                "meta_actividades": 1,
+                "actividades": 2,
+                "cumplimiento_actividades_pct": 200.0,
+                "meta_aprendices": 80,
+                "aprendices": 432,
+                "cumplimiento_aprendices_pct": 540.0
+            },
+            {
+                "id": 5,
+                "nombre": "Permanencia y Apoyo Socioecon\u00f3mico",
+                "meta_actividades": 2,
+                "actividades": 0,
+                "cumplimiento_actividades_pct": 0.0,
+                "meta_aprendices": 160,
+                "aprendices": 0,
+                "cumplimiento_aprendices_pct": 0.0
+            }
+        ],
+        "total": {
+            "meta_actividades": 7,
+            "actividades": 5,
+            "cumplimiento_actividades_pct": 71.4,
+            "meta_aprendices": 630,
+            "aprendices": 724,
+            "cumplimiento_aprendices_pct": 114.9
+        }
+    },
+    "actividades": [
+        {
+            "id": 28,
+            "nombre": "Elecci\u00f3n de representantes de aprendices",
+            "objetivo": "Garantizar la participaci\u00f3n democr\u00e1tica de los aprendices en la elecci\u00f3n de sus representantes.",
+            "dimension_id": 4,
+            "dimension": "Liderazgo y Responsabilidad Social",
+            "tipo_actividad_id": 3,
+            "tipo_actividad": "Evento Masivo",
+            "fecha": "2026-04-15",
+            "anio": 2026,
+            "trimestre": 2,
+            "periodo": "2026-Q2",
+            "responsable": "Equipo de Bienestar",
+            "lugar": "Plazoleta central",
+            "coberturas": [
+                {
+                    "id": 99,
+                    "coordinacion_id": 1,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Teleinform\u00e1tica",
+                    "programa_id": 1,
+                    "programa": "An\u00e1lisis y Desarrollo de Software",
+                    "nivel": "Tecn\u00f3logo",
+                    "aprendices": 80,
+                    "fichas": 4
+                },
+                {
+                    "id": 100,
+                    "coordinacion_id": 2,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Industria",
+                    "programa_id": 4,
+                    "programa": "Mantenimiento Electromec\u00e1nico Industrial",
+                    "nivel": "Tecn\u00f3logo",
+                    "aprendices": 60,
+                    "fichas": 3
+                },
+                {
+                    "id": 101,
+                    "coordinacion_id": 3,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Comercio y Servicios",
+                    "programa_id": 7,
+                    "programa": "Contabilizaci\u00f3n de Operaciones Comerciales y Financieras",
+                    "nivel": "T\u00e9cnico",
+                    "aprendices": 70,
+                    "fichas": 3
+                },
+                {
+                    "id": 102,
+                    "coordinacion_id": 4,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Salud",
+                    "programa_id": 10,
+                    "programa": "Enfermer\u00eda",
+                    "nivel": "T\u00e9cnico",
+                    "aprendices": 50,
+                    "fichas": 3
+                },
+                {
+                    "id": 103,
+                    "coordinacion_id": 5,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica Agropecuaria",
+                    "programa_id": 13,
+                    "programa": "Producci\u00f3n Agropecuaria",
+                    "nivel": "T\u00e9cnico",
+                    "aprendices": 45,
+                    "fichas": 2
+                }
+            ],
+            "total_aprendices": 305,
+            "total_fichas": 15,
+            "creado_en": "2026-12-11T17:31:43.462851",
+            "actualizado_en": "2026-12-11T17:31:43.462851"
+        },
+        {
+            "id": 29,
+            "nombre": "Taller de teatro y expresi\u00f3n corporal",
+            "objetivo": "Desarrollar habilidades comunicativas y de expresi\u00f3n a trav\u00e9s de t\u00e9cnicas teatrales.",
+            "dimension_id": 2,
+            "dimension": "Cultura",
+            "tipo_actividad_id": 1,
+            "tipo_actividad": "Taller",
+            "fecha": "2026-04-29",
+            "anio": 2026,
+            "trimestre": 2,
+            "periodo": "2026-Q2",
+            "responsable": "Instructor de cultura",
+            "lugar": "Auditorio principal",
+            "coberturas": [
+                {
+                    "id": 104,
+                    "coordinacion_id": 4,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Salud",
+                    "programa_id": 11,
+                    "programa": "Atenci\u00f3n Integral a la Primera Infancia",
+                    "nivel": "T\u00e9cnico",
+                    "aprendices": 20,
+                    "fichas": 1
+                },
+                {
+                    "id": 105,
+                    "coordinacion_id": 3,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Comercio y Servicios",
+                    "programa_id": 8,
+                    "programa": "Asistencia Administrativa",
+                    "nivel": "T\u00e9cnico",
+                    "aprendices": 18,
+                    "fichas": 1
+                }
+            ],
+            "total_aprendices": 38,
+            "total_fichas": 2,
+            "creado_en": "2026-12-11T17:31:43.462851",
+            "actualizado_en": "2026-12-11T17:31:43.462852"
+        },
+        {
+            "id": 30,
+            "nombre": "Charla sobre h\u00e1bitos de vida saludable",
+            "objetivo": "Promover la alimentaci\u00f3n balanceada, el descanso y la actividad f\u00edsica en la rutina diaria.",
+            "dimension_id": 1,
+            "dimension": "Salud",
+            "tipo_actividad_id": 2,
+            "tipo_actividad": "Charla",
+            "fecha": "2026-05-13",
+            "anio": 2026,
+            "trimestre": 2,
+            "periodo": "2026-Q2",
+            "responsable": "Enfermer\u00eda",
+            "lugar": "Aula 101",
+            "coberturas": [
+                {
+                    "id": 106,
+                    "coordinacion_id": 2,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Industria",
+                    "programa_id": 6,
+                    "programa": "Mecanizado de Productos Metalmec\u00e1nicos",
+                    "nivel": "T\u00e9cnico",
+                    "aprendices": 30,
+                    "fichas": 2
+                },
+                {
+                    "id": 107,
+                    "coordinacion_id": 2,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Industria",
+                    "programa_id": 5,
+                    "programa": "Soldadura de Productos Met\u00e1licos en Platina",
+                    "nivel": "T\u00e9cnico",
+                    "aprendices": 28,
+                    "fichas": 2
+                },
+                {
+                    "id": 108,
+                    "coordinacion_id": 5,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica Agropecuaria",
+                    "programa_id": 15,
+                    "programa": "Producci\u00f3n de Especies Menores",
+                    "nivel": "T\u00e9cnico",
+                    "aprendices": 20,
+                    "fichas": 1
+                }
+            ],
+            "total_aprendices": 78,
+            "total_fichas": 5,
+            "creado_en": "2026-12-11T17:31:43.462852",
+            "actualizado_en": "2026-12-11T17:31:43.462852"
+        },
+        {
+            "id": 31,
+            "nombre": "Copa Bienestar de f\u00fatbol sala",
+            "objetivo": "Fomentar la sana competencia, el juego limpio y la integraci\u00f3n entre coordinaciones.",
+            "dimension_id": 3,
+            "dimension": "Deporte y Recreaci\u00f3n",
+            "tipo_actividad_id": 5,
+            "tipo_actividad": "Torneo",
+            "fecha": "2026-05-27",
+            "anio": 2026,
+            "trimestre": 2,
+            "periodo": "2026-Q2",
+            "responsable": "Instructor de deportes",
+            "lugar": "Coliseo",
+            "coberturas": [
+                {
+                    "id": 109,
+                    "coordinacion_id": 2,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Industria",
+                    "programa_id": 4,
+                    "programa": "Mantenimiento Electromec\u00e1nico Industrial",
+                    "nivel": "Tecn\u00f3logo",
+                    "aprendices": 50,
+                    "fichas": 4
+                },
+                {
+                    "id": 110,
+                    "coordinacion_id": 1,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Teleinform\u00e1tica",
+                    "programa_id": 1,
+                    "programa": "An\u00e1lisis y Desarrollo de Software",
+                    "nivel": "Tecn\u00f3logo",
+                    "aprendices": 42,
+                    "fichas": 3
+                },
+                {
+                    "id": 111,
+                    "coordinacion_id": 3,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Comercio y Servicios",
+                    "programa_id": 9,
+                    "programa": "Gesti\u00f3n Log\u00edstica",
+                    "nivel": "Tecn\u00f3logo",
+                    "aprendices": 36,
+                    "fichas": 3
+                },
+                {
+                    "id": 112,
+                    "coordinacion_id": 5,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica Agropecuaria",
+                    "programa_id": 13,
+                    "programa": "Producci\u00f3n Agropecuaria",
+                    "nivel": "T\u00e9cnico",
+                    "aprendices": 30,
+                    "fichas": 2
+                },
+                {
+                    "id": 113,
+                    "coordinacion_id": 5,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica Agropecuaria",
+                    "programa_id": 14,
+                    "programa": "Gesti\u00f3n de Recursos Naturales",
+                    "nivel": "Tecn\u00f3logo",
+                    "aprendices": 18,
+                    "fichas": 1
+                }
+            ],
+            "total_aprendices": 176,
+            "total_fichas": 13,
+            "creado_en": "2026-12-11T17:31:43.462852",
+            "actualizado_en": "2026-12-11T17:31:43.462853"
+        },
+        {
+            "id": 32,
+            "nombre": "Feria de emprendimiento social",
+            "objetivo": "Visibilizar proyectos de emprendimiento con impacto social desarrollados por aprendices.",
+            "dimension_id": 4,
+            "dimension": "Liderazgo y Responsabilidad Social",
+            "tipo_actividad_id": 3,
+            "tipo_actividad": "Evento Masivo",
+            "fecha": "2026-06-10",
+            "anio": 2026,
+            "trimestre": 2,
+            "periodo": "2026-Q2",
+            "responsable": "Equipo de Bienestar",
+            "lugar": "Plazoleta central",
+            "coberturas": [
+                {
+                    "id": 114,
+                    "coordinacion_id": 3,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Comercio y Servicios",
+                    "programa_id": 7,
+                    "programa": "Contabilizaci\u00f3n de Operaciones Comerciales y Financieras",
+                    "nivel": "T\u00e9cnico",
+                    "aprendices": 40,
+                    "fichas": 2
+                },
+                {
+                    "id": 115,
+                    "coordinacion_id": 3,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica de Comercio y Servicios",
+                    "programa_id": 9,
+                    "programa": "Gesti\u00f3n Log\u00edstica",
+                    "nivel": "Tecn\u00f3logo",
+                    "aprendices": 35,
+                    "fichas": 2
+                },
+                {
+                    "id": 116,
+                    "coordinacion_id": 5,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica Agropecuaria",
+                    "programa_id": 13,
+                    "programa": "Producci\u00f3n Agropecuaria",
+                    "nivel": "T\u00e9cnico",
+                    "aprendices": 30,
+                    "fichas": 2
+                },
+                {
+                    "id": 117,
+                    "coordinacion_id": 5,
+                    "coordinacion": "Coordinaci\u00f3n Acad\u00e9mica Agropecuaria",
+                    "programa_id": 14,
+                    "programa": "Gesti\u00f3n de Recursos Naturales",
+                    "nivel": "Tecn\u00f3logo",
+                    "aprendices": 22,
+                    "fichas": 1
+                }
+            ],
+            "total_aprendices": 127,
+            "total_fichas": 7,
+            "creado_en": "2026-12-11T17:31:43.462853",
+            "actualizado_en": "2026-12-11T17:31:43.462853"
+        }
+    ]
+}

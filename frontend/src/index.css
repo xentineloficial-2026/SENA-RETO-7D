@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Verde institucional sobrio (único color de acento de la interfaz). */
+  --color-brand-50: #f2f8ee;
+  --color-brand-100: #e1f0d6;
+  --color-brand-200: #c3e1ad;
+  --color-brand-500: #39a900;
+  --color-brand-600: #2e8a00;
+  --color-brand-700: #276f0b;
+  --color-brand-800: #1f5a09;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-gray-50 text-gray-900 antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+}
+
+@layer components {
+  .input {
+    @apply block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs
+      placeholder:text-gray-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none
+      disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500;
+  }
+  .input-error {
+    @apply border-red-500 focus:border-red-500 focus:ring-red-500/20;
+  }
+  .table-base {
+    @apply w-full text-left text-sm;
+  }
+  .table-base th {
+    @apply bg-gray-50 px-3 py-2.5 text-xs font-semibold tracking-wide text-gray-600 uppercase;
+  }
+  .table-base td {
+    @apply border-t border-gray-100 px-3 py-2.5 align-top;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    @apply text-right whitespace-nowrap;
+  }
+}
+
+/* Recharts: sin contorno de foco al hacer clic con el ratón */
+.recharts-wrapper *:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

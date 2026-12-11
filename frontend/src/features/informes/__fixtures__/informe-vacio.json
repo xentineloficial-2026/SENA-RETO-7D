@@ -1,0 +1,205 @@
+{
+    "periodo": {
+        "anio": 2024,
+        "trimestre": 1,
+        "etiqueta": "2024-Q1",
+        "nombre": "Q1 (enero - marzo)",
+        "fecha_inicio": "2024-01-01",
+        "fecha_fin": "2024-03-31"
+    },
+    "filtros_aplicados": {},
+    "generado_en": "2026-12-11T17:31:46.534846+00:00",
+    "totales": {
+        "actividades": 0,
+        "aprendices": 0,
+        "fichas": 0,
+        "promedio_aprendices_actividad": 0.0,
+        "promedio_aprendices_ficha": 0.0,
+        "promedio_fichas_actividad": 0.0,
+        "actividades_sin_cobertura": 0,
+        "programas_impactados": 0,
+        "coordinaciones_impactadas": 0,
+        "dimensiones_atendidas": 0
+    },
+    "comparativo": {
+        "periodo": "2023-Q4",
+        "actividades": 0,
+        "aprendices": 0,
+        "fichas": 0
+    },
+    "por_dimension": [
+        {
+            "id": 1,
+            "nombre": "Salud",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        },
+        {
+            "id": 2,
+            "nombre": "Cultura",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        },
+        {
+            "id": 3,
+            "nombre": "Deporte y Recreaci\u00f3n",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        },
+        {
+            "id": 4,
+            "nombre": "Liderazgo y Responsabilidad Social",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        },
+        {
+            "id": 5,
+            "nombre": "Permanencia y Apoyo Socioecon\u00f3mico",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        }
+    ],
+    "por_coordinacion": [
+        {
+            "id": 5,
+            "nombre": "Coordinaci\u00f3n Acad\u00e9mica Agropecuaria",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        },
+        {
+            "id": 3,
+            "nombre": "Coordinaci\u00f3n Acad\u00e9mica de Comercio y Servicios",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        },
+        {
+            "id": 2,
+            "nombre": "Coordinaci\u00f3n Acad\u00e9mica de Industria",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        },
+        {
+            "id": 4,
+            "nombre": "Coordinaci\u00f3n Acad\u00e9mica de Salud",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        },
+        {
+            "id": 1,
+            "nombre": "Coordinaci\u00f3n Acad\u00e9mica de Teleinform\u00e1tica",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        }
+    ],
+    "por_tipo": [
+        {
+            "id": 4,
+            "nombre": "Atenci\u00f3n Individual",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        },
+        {
+            "id": 2,
+            "nombre": "Charla",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        },
+        {
+            "id": 3,
+            "nombre": "Evento Masivo",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        },
+        {
+            "id": 6,
+            "nombre": "Jornada",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        },
+        {
+            "id": 1,
+            "nombre": "Taller",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        },
+        {
+            "id": 5,
+            "nombre": "Torneo",
+            "actividades": 0,
+            "aprendices": 0,
+            "fichas": 0,
+            "promedio_aprendices_actividad": 0.0,
+            "promedio_aprendices_ficha": 0.0,
+            "participacion_pct": 0.0
+        }
+    ],
+    "por_programa": [],
+    "ranking": [],
+    "cumplimiento": {
+        "disponible": false,
+        "motivo": "No hay metas registradas para el periodo seleccionado.",
+        "items": [],
+        "total": null
+    },
+    "actividades": []
+}
