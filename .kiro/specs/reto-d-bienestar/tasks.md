@@ -15,7 +15,7 @@ institucional antes de ejecutarse.
   - [x] 1.2 Configurar el motor SQLAlchemy y la sesión por petición (`database.py`)
     - Claves foráneas en SQLite; `create_all` al iniciar; RLS en todas las tablas con PostgreSQL.
     - _Requisitos: RNF-5, RNF-6_
-  - [x] 1.3 Definir el modelo de datos y sus restricciones (`models.py`, `sql/schema_postgres.sql`)
+  - [x] 1.3 Definir el modelo de datos y sus restricciones (`models.py`, `sql/001_esquema.sql`)
     - Dimensiones, tipos, coordinaciones, programas, actividades, coberturas y metas.
     - _Requisitos: 1.1, 2.1, 2.7, 8.1_
   - [x] 1.4 Implementar el formato uniforme de errores en español (`errores.py`)
@@ -135,14 +135,32 @@ institucional antes de ejecutarse.
   - [x] 10.5 README con arquitectura, modelo, instalación, decisiones y matriz de pruebas; capturas e informe de ejemplo
     - _Requisitos: RNF-8_
 
+- [x] 11. Autenticación y roles (`specs/auth-roles.spec.md`)
+  - [x] 11.1 Matriz de permisos por rol y dependencia `requiere()` en todos los routers; 401/403 con mensajes en español
+    - _Requisitos: AR-13_ · _Pruebas: `test_auth_roles.py` (matriz endpoint × rol)_
+  - [x] 11.2 Modo local (JWT HS256, scrypt, bloqueo por intentos) y modo Supabase (JWKS / HS256)
+    - _Requisitos: AR-3, AR-4, AR-7_ · _Pruebas: `test_auth_roles.py`_
+  - [x] 11.3 Regla de propiedad: el profesional modifica solo sus actividades (`actividades.creado_por`)
+    - _Requisitos: §2.1_ · _Pruebas: `test_auth_roles.py`, `ci/test-rls.sql`_
+  - [x] 11.4 Scripts de Supabase: esquema, trigger de perfiles, RLS por rol, Realtime y semilla (`sql/`)
+    - _Requisitos: AR-14, RNF-5_ · _Pruebas: `ci/test-rls.sql`, `test_esquema_sql.py`_
+  - [x] 11.5 Login con acceso rápido demo, `useAuth`, rutas protegidas, menú y acciones por permiso
+    - _Requisitos: AR-1…AR-12_ · _Pruebas: `useAuth.test.tsx`, `validacion.test.ts`, `permisos.test.ts`, E2E_
+  - [x] 11.6 Despliegue y verificación en Supabase (organización Apex): `ci/deploy-supabase.sh`, `ci/healthcheck.js`
+    - _Pruebas: `ci/healthcheck.test.mjs`, `ci/deploy-supabase.test.mjs`_
+- [x] 16. Sincronización en tiempo real (`specs/realtime-sync.spec.md`)
+  - [x] 16.1 Canal SSE de la API (`/api/eventos`) y publicación de eventos en cada cambio
+    - _Requisitos: RT-1_ · _Pruebas: `test_auth_roles.py`_
+  - [x] 16.2 `useRealtimeActivities` (Supabase Realtime o SSE) y `useQuarterlyMetrics` en Dashboard e Indicadores
+    - _Requisitos: RT-2…RT-7_ · _Pruebas: `useRealtimeActivities.test.tsx`, `useQuarterlyMetrics.test.ts`_
+- [x] 17. Pruebas end-to-end automáticas en CI (Playwright): login, roles, PA-01…PA-06 y tiempo real
+  - _Pruebas: `specs/acceptance-tests.spec.ts`_
+
 ## Pendiente — requiere aprobación institucional
 
 No ejecutar estas tareas hasta resolver los supuestos de `requirements.md`.
 
-- [ ] 11. Autenticación y roles (registro, consulta, consulta por coordinación)
-  - Restringir la consulta y la exportación según el permiso; responder "operación no autorizada".
-  - _Requisitos: por definir (REQ-SEG-01 del análisis de Fase 1)_
-- [ ] 12. Auditoría de cambios por usuario (quién registró o modificó cada actividad)
+- [ ] 12. Auditoría completa de cambios por usuario (hoy se guarda quién registró cada actividad; falta el historial de modificaciones)
   - _Requisitos: por definir_
 - [ ] 13. Cierre de trimestre: bloquear la edición de periodos ya reportados
   - _Requisitos: por definir_

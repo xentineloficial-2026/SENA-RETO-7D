@@ -4,7 +4,9 @@ from fastapi import APIRouter, Depends, Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..auth import Usuario, requiere
 from ..database import get_db
+from ..eventos import difusor
 from ..errores import ErrorNegocio
 from ..models import Dimension, Meta
 from ..schemas import MetaOut, MetasIn
@@ -35,12 +37,14 @@ def _metas_anio(db: Session, anio: int) -> list[dict]:
 
 
 @router.get("/{anio}", response_model=list[MetaOut], summary="Metas trimestrales por dimensión de un año")
-def listar_metas(anio: Anio, db: Session = Depends(get_db)):
+def listar_metas(anio: Anio, db: Session = Depends(get_db), _: Usuario = Depends(requiere("indicadores.ver"))):
     return _metas_anio(db, anio)
 
 
 @router.put("/{anio}", response_model=list[MetaOut], summary="Guardar metas de un año")
-def guardar_metas(anio: Anio, datos: MetasIn, db: Session = Depends(get_db)):
+def guardar_metas(
+    anio: Anio, datos: MetasIn, db: Session = Depends(get_db), _: Usuario = Depends(requiere("configuracion.editar"))
+):
     dims = {d.id for d in db.scalars(select(Dimension))}
     for i, m in enumerate(datos.metas):
         if m.dimension_id not in dims:
@@ -54,4 +58,5 @@ def guardar_metas(anio: Anio, datos: MetasIn, db: Session = Depends(get_db)):
             actual.meta_actividades = m.meta_actividades
             actual.meta_aprendices = m.meta_aprendices
     db.commit()
+    difusor.publicar("metas", "UPDATE", anio)
     return _metas_anio(db, anio)

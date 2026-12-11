@@ -4,6 +4,7 @@ Entidades:
     Catálogos: Dimension, TipoActividad, Coordinacion, ProgramaFormacion
     Gestión:   Actividad (HU-01) 1──* Cobertura (HU-02)
     Planeación: Meta (meta trimestral por dimensión, para el indicador de cumplimiento)
+    Acceso:    Perfil (tabla `profiles`, con el rol) y CredencialLocal (solo modo de autenticación local)
 """
 
 from datetime import date, datetime, timezone
@@ -17,6 +18,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    Uuid,
     Boolean,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -26,6 +28,41 @@ from .database import Base
 
 def _ahora() -> datetime:
     return datetime.now(timezone.utc)
+
+
+ROLES = ("profesional", "coordinador", "directivo")
+
+
+class Perfil(Base):
+    """Usuario del sistema y su rol.
+
+    En Supabase el `id` es el mismo de `auth.users` (el perfil lo crea un trigger, ver sql/001_esquema.sql).
+    En modo local el perfil se crea con la semilla y su contraseña vive en `CredencialLocal`.
+    """
+
+    __tablename__ = "profiles"
+
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True)
+    nombre: Mapped[str] = mapped_column(String(120))
+    role: Mapped[str] = mapped_column(String(20))
+    activo: Mapped[bool] = mapped_column(Boolean, default=True)
+    creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_ahora)
+
+    __table_args__ = (
+        CheckConstraint("role IN ('profesional', 'coordinador', 'directivo')", name="ck_profiles_role"),
+    )
+
+
+class CredencialLocal(Base):
+    """Contraseña (hash scrypt) de un perfil para el modo de autenticación local."""
+
+    __tablename__ = "credenciales_locales"
+
+    perfil_id: Mapped[str] = mapped_column(
+        Uuid(as_uuid=False), ForeignKey("profiles.id", ondelete="CASCADE"), primary_key=True
+    )
+    password_hash: Mapped[str] = mapped_column(String(255))
 
 
 class Dimension(Base):
@@ -83,9 +120,14 @@ class Actividad(Base):
     lugar: Mapped[str | None] = mapped_column(String(120), nullable=True)
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_ahora)
     actualizado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_ahora, onupdate=_ahora)
+    # Quién registró la actividad (NULL en registros históricos importados con la semilla).
+    creado_por: Mapped[str | None] = mapped_column(
+        Uuid(as_uuid=False), ForeignKey("profiles.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     dimension: Mapped[Dimension] = relationship(lazy="joined")
     tipo_actividad: Mapped[TipoActividad] = relationship(lazy="joined")
+    autor: Mapped[Perfil | None] = relationship(lazy="joined")
     coberturas: Mapped[list["Cobertura"]] = relationship(
         back_populates="actividad",
         cascade="all, delete-orphan",

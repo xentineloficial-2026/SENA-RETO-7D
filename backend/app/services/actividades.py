@@ -3,7 +3,9 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ..auth import SinPermiso, Usuario
 from ..errores import ErrorNegocio, NoEncontrado
+from ..eventos import difusor
 from ..models import Actividad, Cobertura, Coordinacion, Dimension, ProgramaFormacion, TipoActividad
 from ..periodos import etiqueta, trimestre_de
 from ..schemas import ActividadIn, CoberturaIn
@@ -30,6 +32,8 @@ def serializar(a: Actividad, coordinacion_id: int | None = None) -> dict:
         "periodo": etiqueta(a.anio, a.trimestre),
         "responsable": a.responsable,
         "lugar": a.lugar,
+        "creado_por": a.creado_por,
+        "creado_por_nombre": a.autor.nombre if a.autor else None,
         "coberturas": [
             {
                 "id": c.id,
@@ -55,6 +59,17 @@ def obtener(db: Session, actividad_id: int) -> Actividad:
     if act is None:
         raise NoEncontrado(f"No existe la actividad con id {actividad_id}.")
     return act
+
+
+def verificar_edicion(act: Actividad, usuario: Usuario) -> None:
+    """El coordinador modifica cualquier actividad; el profesional, solo las que registró."""
+    if usuario.puede("actividades.editar_todas"):
+        return
+    if usuario.puede("actividades.editar_propias") and act.creado_por is not None and act.creado_por == usuario.id:
+        return
+    raise SinPermiso(
+        "Solo puede modificar las actividades que usted registró. Solicite el cambio al coordinador de Bienestar."
+    )
 
 
 def _validar_catalogos(db: Session, datos: ActividadIn) -> None:
@@ -115,7 +130,7 @@ def _aplicar_coberturas(db: Session, act: Actividad, coberturas: list[CoberturaI
         act.coberturas.append(Cobertura(**c.model_dump()))
 
 
-def crear(db: Session, datos: ActividadIn) -> Actividad:
+def crear(db: Session, datos: ActividadIn, usuario: Usuario) -> Actividad:
     _validar_catalogos(db, datos)
     _validar_coberturas(db, datos.coberturas)
     _validar_duplicado(db, datos)
@@ -129,16 +144,19 @@ def crear(db: Session, datos: ActividadIn) -> Actividad:
         trimestre=trimestre_de(datos.fecha),
         responsable=datos.responsable,
         lugar=datos.lugar,
+        creado_por=usuario.id,
     )
     _aplicar_coberturas(db, act, datos.coberturas)
     db.add(act)
     db.commit()
     db.refresh(act)
+    difusor.publicar("actividades", "INSERT", act.id)
     return act
 
 
-def actualizar(db: Session, actividad_id: int, datos: ActividadIn) -> Actividad:
+def actualizar(db: Session, actividad_id: int, datos: ActividadIn, usuario: Usuario) -> Actividad:
     act = obtener(db, actividad_id)
+    verificar_edicion(act, usuario)
     _validar_catalogos(db, datos)
     _validar_coberturas(db, datos.coberturas)
     _validar_duplicado(db, datos, excluir_id=actividad_id)
@@ -155,20 +173,25 @@ def actualizar(db: Session, actividad_id: int, datos: ActividadIn) -> Actividad:
     db.flush()
     db.commit()
     db.expire(act)
+    difusor.publicar("actividades", "UPDATE", actividad_id)
     return obtener(db, actividad_id)
 
 
-def reemplazar_coberturas(db: Session, actividad_id: int, coberturas: list[CoberturaIn]) -> Actividad:
+def reemplazar_coberturas(db: Session, actividad_id: int, coberturas: list[CoberturaIn], usuario: Usuario) -> Actividad:
     act = obtener(db, actividad_id)
+    verificar_edicion(act, usuario)
     _validar_coberturas(db, coberturas)
     _aplicar_coberturas(db, act, coberturas)
     db.flush()
     db.commit()
     db.expire(act)
+    difusor.publicar("coberturas", "UPDATE", actividad_id)
     return obtener(db, actividad_id)
 
 
-def eliminar(db: Session, actividad_id: int) -> None:
+def eliminar(db: Session, actividad_id: int, usuario: Usuario) -> None:
     act = obtener(db, actividad_id)
+    verificar_edicion(act, usuario)
     db.delete(act)
     db.commit()
+    difusor.publicar("actividades", "DELETE", actividad_id)

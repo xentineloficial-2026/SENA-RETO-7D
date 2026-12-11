@@ -17,7 +17,8 @@ export default defineConfig({
     proxy: { '/api': { target: API_URL, changeOrigin: true } },
   },
   test: {
+    // Las pruebas de hooks declaran "@vitest-environment jsdom" en su primera línea.
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
   },
 })

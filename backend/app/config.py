@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -11,6 +12,25 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./bienestar.db"
     seed_on_startup: bool = True
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    # --- Autenticación -------------------------------------------------------
+    # local:    la API valida usuario y contraseña (tabla credenciales_locales) y emite el token.
+    # supabase: el frontend inicia sesión con Supabase Auth y la API valida ese token.
+    auth_mode: Literal["local", "supabase"] = "local"
+    # Secreto para firmar los tokens del modo local. Si está vacío se genera uno y se guarda
+    # en el archivo indicado por jwt_secret_file (ignorado por Git).
+    jwt_secret: str = ""
+    jwt_secret_file: str = ".secreto_jwt_local"
+    jwt_horas: int = 8
+    # Modo Supabase: URL del proyecto (para las llaves públicas JWKS) y, en proyectos con
+    # llave JWT heredada (HS256), el "JWT Secret" del proyecto.
+    supabase_url: str = ""
+    supabase_jwt_secret: str = ""
+
+    # --- Usuarios de demostración ---------------------------------------------
+    # Muestra en el login los botones de acceso rápido por rol. Desactívelo en producción.
+    demo_usuarios: bool = True
+    demo_password: str = "Bienestar2026!"
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -10,13 +10,24 @@ import { Cargando, ErrorCarga } from '../../components/ui/Feedback'
 import { Meter } from '../../components/ui/Meter'
 import { Segmented } from '../../components/ui/Segmented'
 import { useFiltros } from '../../context/FiltrosContext'
+import { useAuth } from '../../hooks/useAuth'
 import { descargar } from '../../lib/descargar'
 import { fmtDec, fmtFecha, fmtNum, fmtPct } from '../../lib/format'
 import { TRIMESTRES } from '../../lib/periodos'
-import { ENTIDAD, NOTA_METODOLOGICA, TITULO_INFORME, descripcionFiltros, descripcionPeriodo, filasResumen, generadoEn, nombreArchivo } from './contenido'
+import {
+  ENTIDAD,
+  NOTA_METODOLOGICA,
+  TITULO_INFORME,
+  descripcionFiltros,
+  descripcionPeriodo,
+  filasResumen,
+  generadoEn,
+  nombreArchivo,
+} from './contenido'
 
 /** HU-03: informe trimestral automático con exportación a PDF y Excel. */
 export function InformesPage() {
+  const { puede } = useAuth()
   const { filtros } = useFiltros()
   const { data: per } = usePeriodos()
   const { data: cat } = useCatalogos()
@@ -47,7 +58,11 @@ export function InformesPage() {
         descargar(generarPdf(inf), nombreArchivo(inf, 'pdf'), 'application/pdf')
       } else {
         const { generarExcel } = await import('./exportarExcel')
-        descargar(await generarExcel(inf), nombreArchivo(inf, 'xlsx'), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+        descargar(
+          await generarExcel(inf),
+          nombreArchivo(inf, 'xlsx'),
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        )
       }
       toast.success(`Informe ${inf.periodo.etiqueta} descargado en ${formato === 'pdf' ? 'PDF' : 'Excel'}.`)
     } catch (e) {
@@ -64,25 +79,27 @@ export function InformesPage() {
         titulo="Informes trimestrales"
         descripcion="Seleccione el periodo: el sistema consolida las actividades y calcula las estadísticas automáticamente."
         acciones={
-          <>
-            <Button
-              icono={<FileSpreadsheet className="size-4" />}
-              onClick={() => exportar('xlsx')}
-              disabled={!inf || isFetching}
-              cargando={exportando === 'xlsx'}
-            >
-              Exportar Excel
-            </Button>
-            <Button
-              variante="primario"
-              icono={<FileDown className="size-4" />}
-              onClick={() => exportar('pdf')}
-              disabled={!inf || isFetching}
-              cargando={exportando === 'pdf'}
-            >
-              Exportar PDF
-            </Button>
-          </>
+          puede('informes.exportar') && (
+            <>
+              <Button
+                icono={<FileSpreadsheet className="size-4" />}
+                onClick={() => exportar('xlsx')}
+                disabled={!inf || isFetching}
+                cargando={exportando === 'xlsx'}
+              >
+                Exportar Excel
+              </Button>
+              <Button
+                variante="primario"
+                icono={<FileDown className="size-4" />}
+                onClick={() => exportar('pdf')}
+                disabled={!inf || isFetching}
+                cargando={exportando === 'pdf'}
+              >
+                Exportar PDF
+              </Button>
+            </>
+          )
         }
       />
 
@@ -163,13 +180,25 @@ export function InformesPage() {
 function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <section className="mt-8 break-inside-avoid">
-      <h2 className="mb-3 border-b border-gray-200 pb-1.5 text-sm font-semibold tracking-wide text-brand-800 uppercase">{titulo}</h2>
+      <h2 className="mb-3 border-b border-gray-200 pb-1.5 text-sm font-semibold tracking-wide text-brand-800 uppercase">
+        {titulo}
+      </h2>
       {children}
     </section>
   )
 }
 
-function TablaGrupos({ inf, columna, grupos, cumplimiento }: { inf: Informe; columna: string; grupos: Grupo[]; cumplimiento?: boolean }) {
+function TablaGrupos({
+  inf,
+  columna,
+  grupos,
+  cumplimiento,
+}: {
+  inf: Informe
+  columna: string
+  grupos: Grupo[]
+  cumplimiento?: boolean
+}) {
   const mapa = new Map(inf.cumplimiento.items.map((i) => [i.id, i]))
   const t = inf.totales
   return (
@@ -388,7 +417,10 @@ function VistaInforme({ inf }: { inf: Informe }) {
                           <ul className="space-y-0.5">
                             {a.coberturas.map((c) => (
                               <li key={c.id}>
-                                {c.programa}: <span className="tabular-nums">{fmtNum(c.aprendices)} / {fmtNum(c.fichas)}</span>
+                                {c.programa}:{' '}
+                                <span className="tabular-nums">
+                                  {fmtNum(c.aprendices)} / {fmtNum(c.fichas)}
+                                </span>
                               </li>
                             ))}
                           </ul>

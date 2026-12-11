@@ -20,3 +20,13 @@ dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# Secretos locales
+.secreto_jwt_local
+.env.local
+ci/.env
+
+# Pruebas end-to-end (Playwright)
+test-results/
+playwright-report/
+blob-report/

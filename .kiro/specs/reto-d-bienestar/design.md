@@ -282,8 +282,11 @@ para marcar cada campo y `detail` se muestra en un aviso.
   accede a los datos; el backend usa el rol propietario (RNF-5).
 - Configuración por variables de entorno; `.env` excluido de Git.
 - CORS limitado a los orígenes configurados.
-- **Pendiente:** autenticación y autorización por rol (supuesto pendiente de definición). El diseño lo admite
-  agregando una dependencia de FastAPI en los routers, sin cambiar el modelo de consolidación.
+- Autenticación y autorización por rol: Supabase Auth en producción, login de la API en modo local; matriz de
+  permisos en `backend/app/permisos.py`, dependencia `requiere(permiso)` en cada router y RLS por rol en
+  `sql/002_rls.sql`. Diseño completo en [`specs/auth-roles.spec.md`](../../../specs/auth-roles.spec.md).
+- Tiempo real: Supabase Realtime (o SSE de la API en modo local) invalida las consultas afectadas; la API
+  sigue siendo el único motor de cálculo. Ver [`specs/realtime-sync.spec.md`](../../../specs/realtime-sync.spec.md).
 
 ## Ambientes
 
@@ -291,8 +294,9 @@ para marcar cada campo y `detail` se muestra en un aviso.
 |---|---|---|
 | Desarrollo | SQLite `backend/bienestar.db` (semilla automática) | `.env` opcional; Vite redirige `/api` al puerto 8000 |
 | Pruebas | SQLite temporal por ejecución o PostgreSQL con `TEST_DATABASE_URL` | `tests/conftest.py` |
-| CI | SQLite y PostgreSQL 16 (servicio de GitHub Actions) | `.github/workflows/ci.yml` |
-| Producción | PostgreSQL / Supabase | `DATABASE_URL=postgresql+psycopg://…?sslmode=require`; frontend compilado con `VITE_API_URL` |
+| CI | SQLite, PostgreSQL 16 y PostgreSQL con el shim de Supabase (`ci/supabase-shim.sql`) | `.github/workflows/ci.yml` |
+| E2E | SQLite temporal, API y Vite reales en modo local | `playwright.config.ts` |
+| Producción | Supabase (organización Apex): Auth, Postgres con RLS y Realtime | `ci/deploy-supabase.sh`; API con `AUTH_MODE=supabase`; frontend con `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` y `VITE_API_URL` |
 
 ## Estrategia de pruebas
 
@@ -302,7 +306,11 @@ para marcar cada campo y `detail` se muestra en un aviso.
 | Integración de API | pytest + `TestClient` | Una suite por prueba de aceptación (`test_pa01` … `test_pa06`) sobre una base nueva con datos semilla |
 | Exportación | Vitest + fflate | Genera el PDF y el XLSX reales desde informes de ejemplo y verifica su contenido (`exportar.test.ts`) |
 | Consistencia | pytest | El dashboard coincide con el informe; los desgloses suman el total |
-| Extremo a extremo | Playwright (manual) | Flujo completo en el navegador: filtrar, registrar, completar cobertura, informe, descargas, metas, eliminar |
+| Autorización | pytest · SQL | Matriz endpoint × rol, propiedad de actividades, tokens (`test_auth_roles.py`); RLS por rol (`ci/test-rls.sql`) |
+| Esquema Supabase | pytest | `sql/` coincide con `models.py` y la API funciona en modo Supabase sobre él (`test_esquema_sql.py`) |
+| Hooks | Vitest + Testing Library | `useAuth`, `useRealtimeActivities`, `useQuarterlyMetrics`, matriz de permisos |
+| Extremo a extremo | Playwright (automático, CI) | Login y roles, PA-01…PA-06, descargas y sincronización en tiempo real entre dos usuarios (`specs/acceptance-tests.spec.ts`) |
+| Scripts de despliegue | node:test | `ci/healthcheck.js` con Supabase simulado; `ci/deploy-supabase.sh` contra PostgreSQL |
 | Continua | GitHub Actions + hooks de Kiro | Ver `.kiro/steering/workflow.md` |
 
 ## Decisiones técnicas

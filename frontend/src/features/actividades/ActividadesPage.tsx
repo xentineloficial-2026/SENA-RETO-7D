@@ -66,9 +66,11 @@ export function ActividadesPage() {
         titulo="Actividades"
         descripcion="Registro de actividades (HU-01) y población impactada (HU-02), con historial y buscador."
         acciones={
-          <Button variante="primario" icono={<Plus className="size-4" />} onClick={gestor.nueva}>
-            Registrar actividad
-          </Button>
+          gestor.puedeRegistrar && (
+            <Button variante="primario" icono={<Plus className="size-4" />} onClick={gestor.nueva}>
+              Registrar actividad
+            </Button>
+          )
         }
       />
       <FiltrosGlobales
@@ -133,11 +135,17 @@ export function ActividadesPage() {
         ) : !data || data.items.length === 0 ? (
           <Vacio
             titulo="No se encontraron actividades"
-            descripcion="Ajuste la búsqueda o los filtros, o registre una nueva actividad."
+            descripcion={
+              gestor.puedeRegistrar
+                ? 'Ajuste la búsqueda o los filtros, o registre una nueva actividad.'
+                : 'Ajuste la búsqueda o los filtros.'
+            }
             accion={
-              <Button variante="primario" icono={<Plus className="size-4" />} onClick={gestor.nueva}>
-                Registrar actividad
-              </Button>
+              gestor.puedeRegistrar && (
+                <Button variante="primario" icono={<Plus className="size-4" />} onClick={gestor.nueva}>
+                  Registrar actividad
+                </Button>
+              )
             }
           />
         ) : (
@@ -185,6 +193,9 @@ export function ActividadesPage() {
                     <td className="max-w-md">
                       <span className="block font-medium text-gray-900">{a.nombre}</span>
                       <span className="line-clamp-1 text-xs text-gray-500">{a.objetivo}</span>
+                      <span className="text-xs text-gray-400">
+                        Registrada por {a.creado_por_nombre ?? 'carga histórica'}
+                      </span>
                     </td>
                     <td className="hidden md:table-cell">{a.dimension}</td>
                     <td className="hidden lg:table-cell">{a.tipo_actividad}</td>
@@ -201,15 +212,19 @@ export function ActividadesPage() {
                         <AccionIcono etiqueta="Ver detalle" onClick={() => gestor.verDetalle(a.id)}>
                           <Eye className="size-4" />
                         </AccionIcono>
-                        <AccionIcono etiqueta="Registrar cobertura" onClick={() => gestor.registrarCobertura(a)}>
-                          <Users className="size-4" />
-                        </AccionIcono>
-                        <AccionIcono etiqueta="Editar" onClick={() => gestor.editar(a)}>
-                          <Pencil className="size-4" />
-                        </AccionIcono>
-                        <AccionIcono etiqueta="Eliminar" peligro onClick={() => gestor.pedirEliminar(a)}>
-                          <Trash2 className="size-4" />
-                        </AccionIcono>
+                        {gestor.puedeModificar(a) && (
+                          <>
+                            <AccionIcono etiqueta="Registrar cobertura" onClick={() => gestor.registrarCobertura(a)}>
+                              <Users className="size-4" />
+                            </AccionIcono>
+                            <AccionIcono etiqueta="Editar" onClick={() => gestor.editar(a)}>
+                              <Pencil className="size-4" />
+                            </AccionIcono>
+                            <AccionIcono etiqueta="Eliminar" peligro onClick={() => gestor.pedirEliminar(a)}>
+                              <Trash2 className="size-4" />
+                            </AccionIcono>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>

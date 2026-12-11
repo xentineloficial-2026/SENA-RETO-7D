@@ -1,6 +1,6 @@
 from collections.abc import Iterator
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -49,7 +49,20 @@ def inicializar_esquema() -> None:
     from . import models  # noqa: F401  (registra los modelos en Base.metadata)
 
     Base.metadata.create_all(bind=engine)
+    _migraciones_ligeras()
     if engine.dialect.name == "postgresql":
         with engine.begin() as conn:
             for tabla in Base.metadata.sorted_tables:
                 conn.exec_driver_sql(f'ALTER TABLE "{tabla.name}" ENABLE ROW LEVEL SECURITY')
+
+
+def _migraciones_ligeras(eng: Engine | None = None) -> None:
+    """Agrega columnas nuevas a bases creadas con versiones anteriores (create_all no altera tablas)."""
+    eng = eng or engine
+    columnas = {c["name"] for c in inspect(eng).get_columns("actividades")}
+    if "creado_por" not in columnas:
+        tipo = "uuid" if eng.dialect.name == "postgresql" else "CHAR(32)"
+        with eng.begin() as conn:
+            conn.exec_driver_sql(
+                f"ALTER TABLE actividades ADD COLUMN creado_por {tipo} REFERENCES profiles(id) ON DELETE SET NULL"
+            )

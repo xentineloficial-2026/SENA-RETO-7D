@@ -4,3 +4,4 @@ SQLAlchemy>=2.0
 pydantic>=2.7
 pydantic-settings>=2.3
 psycopg[binary]>=3.2
+PyJWT[crypto]>=2.8

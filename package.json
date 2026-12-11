@@ -1,0 +1,19 @@
+{
+  "name": "bienestar-aprendiz",
+  "private": true,
+  "version": "1.0.0",
+  "description": "RETO D · Bienestar al Aprendiz: pruebas end-to-end y scripts de CI del repositorio.",
+  "type": "module",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:ci": "node --test \"ci/*.test.mjs\"",
+    "verificar": "node scripts/verificar.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

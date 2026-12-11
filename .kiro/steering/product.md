@@ -17,7 +17,16 @@ trimestral en PDF y Excel con cifras que coinciden con el dashboard.
 - **Coordinación de Bienestar (consulta):** revisa indicadores, dashboard y genera el informe trimestral.
 - **Coordinaciones académicas (consulta filtrada):** consultan los resultados de su coordinación.
 
-Aún no hay autenticación ni roles: es una decisión institucional pendiente (ver `requirements.md`).
+El acceso es por inicio de sesión (Supabase Auth en producción) con tres roles:
+
+| Rol | Puede |
+|---|---|
+| `profesional` | Registrar actividades (HU-01) y población impactada (HU-02), consultar el historial. Solo modifica lo que él registró. |
+| `coordinador` | Todo lo anterior sobre cualquier actividad (supervisión), dashboard (HU-05), indicadores (HU-04), informes y exportación (HU-03), metas y catálogos. |
+| `directivo` | Vista ejecutiva de solo lectura: dashboard, indicadores e informes consolidados con exportación. |
+
+Detalle y requisitos: [`specs/auth-roles.spec.md`](../../specs/auth-roles.spec.md). Los cambios se ven en tiempo real
+en las pantallas de todos los usuarios: [`specs/realtime-sync.spec.md`](../../specs/realtime-sync.spec.md).
 
 ## Historias de usuario (fuente: enunciado RETO D)
 
@@ -45,8 +54,8 @@ Aún no hay autenticación ni roles: es una decisión institucional pendiente (v
 
 ## Fuera de alcance actual
 
-Autenticación y roles, auditoría por usuario, adjuntar evidencias, cierre o bloqueo de trimestres,
-conteo de personas únicas. Ninguna de estas reglas se debe implementar sin aprobación institucional.
+Auditoría completa de cambios por usuario (hoy solo se registra quién creó cada actividad), adjuntar
+evidencias, cierre o bloqueo de trimestres, conteo de personas únicas. Ninguna de estas reglas se debe implementar sin aprobación institucional.
 
 ## Principios
 
