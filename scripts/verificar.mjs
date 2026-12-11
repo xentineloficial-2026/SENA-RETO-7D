@@ -5,7 +5,10 @@
 // Uso:
 //   node scripts/verificar.mjs backend    -> pruebas de la API (pytest)
 //   node scripts/verificar.mjs frontend   -> verificación de tipos + pruebas (Vitest)
-//   node scripts/verificar.mjs todo       -> todo lo anterior + compilación de producción
+//   node scripts/verificar.mjs ci         -> pruebas de los scripts de ci/ (healthcheck y despliegue)
+//   node scripts/verificar.mjs e2e        -> pruebas end-to-end en el navegador (Playwright)
+//   node scripts/verificar.mjs todo       -> backend + frontend + compilación + ci
+//   node scripts/verificar.mjs completo   -> todo lo anterior + e2e
 //
 // Funciona en Windows, macOS y Linux. Usa el Python de backend/.venv si existe.
 import { spawnSync } from 'node:child_process'
@@ -53,15 +56,31 @@ function verificarFrontend() {
   return npm('Frontend: verificación de tipos', ['run', 'typecheck']) && npm('Frontend: pruebas (Vitest)', ['test'])
 }
 
+function verificarScriptsCi() {
+  return ejecutar('Scripts de CI: healthcheck y despliegue (node --test)', process.execPath, ['--test', 'ci/healthcheck.test.mjs', 'ci/deploy-supabase.test.mjs'], raiz)
+}
+
+function verificarE2e() {
+  if (!existsSync(join(raiz, 'node_modules', '@playwright', 'test'))) {
+    console.error('\nFalta instalar Playwright: ejecute "npm install" y "npx playwright install chromium" en la raíz del repositorio.')
+    return false
+  }
+  return ejecutar('Pruebas end-to-end (Playwright)', 'npx', ['playwright', 'test'], raiz, { shell: windows })
+}
+
 const objetivo = process.argv[2] ?? 'todo'
+const compilar = () => npm('Frontend: compilación de producción', ['run', 'build'])
 const pasos = {
   backend: [verificarBackend],
   frontend: [verificarFrontend],
-  todo: [verificarBackend, verificarFrontend, () => npm('Frontend: compilación de producción', ['run', 'build'])],
+  ci: [verificarScriptsCi],
+  e2e: [verificarE2e],
+  todo: [verificarBackend, verificarFrontend, compilar, verificarScriptsCi],
+  completo: [verificarBackend, verificarFrontend, compilar, verificarScriptsCi, verificarE2e],
 }[objetivo]
 
 if (!pasos) {
-  console.error(`Objetivo desconocido "${objetivo}". Use: backend, frontend o todo.`)
+  console.error(`Objetivo desconocido "${objetivo}". Use: backend, frontend, ci, e2e, todo o completo.`)
   process.exit(2)
 }
 

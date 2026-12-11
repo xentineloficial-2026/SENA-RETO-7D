@@ -154,6 +154,8 @@ class ActividadOut(BaseModel):
     periodo: str
     responsable: str | None
     lugar: str | None
+    creado_por: str | None
+    creado_por_nombre: str | None
     coberturas: list[CoberturaOut]
     total_aprendices: int
     total_fichas: int
@@ -201,3 +203,49 @@ class MetaOut(BaseModel):
 class PeriodosOut(BaseModel):
     anios: list[int]
     actual: dict[str, int]
+
+
+# --------------------------------------------------------------------------- #
+# Autenticación
+# --------------------------------------------------------------------------- #
+class LoginIn(BaseModel):
+    email: str = Field(min_length=3, max_length=255)
+    password: str = Field(min_length=1, max_length=200)
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def _email(cls, v):
+        if isinstance(v, str):
+            v = v.strip()
+            if "@" not in v or v.startswith("@") or v.endswith("@"):
+                raise ValueError("Ingrese un correo electrónico válido.")
+        return v
+
+
+class UsuarioOut(BaseModel):
+    id: str
+    email: str
+    nombre: str
+    rol: str
+    rol_nombre: str
+    permisos: list[str]
+
+
+class SesionOut(BaseModel):
+    access_token: str
+    token_type: str
+    expira_en: datetime
+    usuario: UsuarioOut
+
+
+class UsuarioDemoOut(BaseModel):
+    rol: str
+    rol_nombre: str
+    nombre: str
+    email: str
+    password: str
+
+
+class AuthConfigOut(BaseModel):
+    modo: str
+    demo: list[UsuarioDemoOut]

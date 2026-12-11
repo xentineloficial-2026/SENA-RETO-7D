@@ -209,7 +209,8 @@ catálogos, para que los indicadores de cumplimiento y los formularios estén al
 | RNF-2 Consistencia | Dashboard, indicadores, listado e informe DEBERÁN calcularse con el mismo motor de consolidación. |
 | RNF-3 Errores | Toda respuesta de error DEBERÁ tener la forma `{detail, errors: {campo: mensaje}}` con mensajes en español. |
 | RNF-4 Privacidad | El sistema NO DEBERÁ almacenar datos personales de aprendices. |
-| RNF-5 Seguridad | CUANDO se use PostgreSQL/Supabase, el sistema DEBERÁ activar Row Level Security en todas las tablas. Ningún secreto DEBERÁ versionarse. |
+| RNF-5 Seguridad | CUANDO se use PostgreSQL/Supabase, el sistema DEBERÁ activar Row Level Security en todas las tablas con políticas por rol. Ningún secreto DEBERÁ versionarse. Todo acceso DEBERÁ requerir sesión y rol (requisitos AR-1…AR-14 de `specs/auth-roles.spec.md`). |
+| RNF-9 Tiempo real | CUANDO cambien actividades, cobertura, metas o catálogos, las pantallas abiertas DEBERÁN actualizarse sin recargar (requisitos RT-1…RT-7 de `specs/realtime-sync.spec.md`). |
 | RNF-6 Portabilidad | El sistema DEBERÁ funcionar con SQLite (local) y con PostgreSQL/Supabase cambiando solo `DATABASE_URL`. |
 | RNF-7 Accesibilidad | Los campos DEBERÁN tener etiqueta; los diálogos DEBERÁN cerrarse con Esc y gestionar el foco; el estado de cumplimiento DEBERÁ mostrarse con icono y texto, no solo con color. |
 | RNF-8 Calidad | Cada prueba de aceptación DEBERÁ tener pruebas automáticas, que DEBERÁN ejecutarse en integración continua. |
@@ -226,7 +227,7 @@ con el responsable del RETO D antes de darse por aprobadas.
 | Fechas | Solo actividades realizadas (sin fechas futuras). | Pendiente de aprobación |
 | Duplicados | Mismo nombre en la misma fecha = duplicado. | Pendiente de aprobación |
 | Metas | Metas institucionales por dimensión y trimestre, sin metas por coordinación. | Pendiente de aprobación |
-| Roles y permisos | Sin autenticación en esta versión. | Pendiente de definición |
+| Roles y permisos | Tres roles: profesional (registro, modifica solo lo propio), coordinador (supervisión, informes, configuración) y directivo (solo lectura). Ver `specs/auth-roles.spec.md`. | Implementado · pendiente de aprobación |
 | Cierre de trimestre | Los trimestres no se bloquean; un cambio posterior altera informes ya generados. | Pendiente de definición |
 | Evidencias | No se adjuntan soportes (listas de asistencia, fotos). | Pendiente de definición |
 
@@ -240,4 +241,7 @@ con el responsable del RETO D antes de darse por aprobadas.
 | HU-03 Exportar reporte | 4.1–4.5 | PA-04 | `frontend/src/features/informes/exportar.test.ts` |
 | HU-04 Consultar indicadores | 5.1–5.7 | PA-05 | `backend/tests/test_pa05_filtro_coordinacion.py`, `test_pa06_dashboard.py` (cumplimiento) |
 | HU-05 Visualizar dashboard | 6.1–6.8, 8.1–8.4 | PA-06 | `backend/tests/test_pa06_dashboard.py`, `test_listado_y_catalogos.py` |
-| Transversales | RNF-1–RNF-8 | — | CI (`.github/workflows/ci.yml`), revisión manual de interfaz |
+| Acceso por rol | AR-1–AR-14, RNF-5 | Login | `backend/tests/test_auth_roles.py`, `ci/test-rls.sql`, `frontend/src/hooks/useAuth.test.tsx`, `frontend/src/lib/permisos.test.ts`, `specs/acceptance-tests.spec.ts` |
+| Tiempo real | RT-1–RT-7, RNF-9 | — | `frontend/src/hooks/useRealtimeActivities.test.tsx`, `specs/acceptance-tests.spec.ts` (dos usuarios) |
+| Todas las HU de punta a punta | PA-01–PA-06 | PA-01–PA-06 | `specs/acceptance-tests.spec.ts` (Playwright, navegador real) |
+| Transversales | RNF-1–RNF-9 | — | CI (`.github/workflows/ci.yml`), revisión manual de interfaz |

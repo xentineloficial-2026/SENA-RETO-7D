@@ -3,7 +3,9 @@ import { toast } from 'sonner'
 import { useEliminarActividad } from '../../api/hooks'
 import type { Actividad } from '../../api/types'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { useAuth } from '../../hooks/useAuth'
 import { fmtFecha } from '../../lib/format'
+import { puedeModificarActividad } from '../../lib/permisos'
 import { DetalleActividad } from './DetalleActividad'
 import { FormularioActividad } from './FormularioActividad'
 import { ModalCobertura } from './ModalCobertura'
@@ -15,6 +17,8 @@ export function useGestorActividades({ soloLectura = false }: { soloLectura?: bo
   const [cobertura, setCobertura] = useState<Actividad | null>(null)
   const [aEliminar, setAEliminar] = useState<Actividad | null>(null)
   const eliminar = useEliminarActividad()
+  const { usuario, puede } = useAuth()
+  const puedeModificar = (a: Pick<Actividad, 'creado_por'>) => !soloLectura && puedeModificarActividad(usuario, a)
 
   const editar = (a: Actividad) => {
     setDetalleId(null)
@@ -48,6 +52,7 @@ export function useGestorActividades({ soloLectura = false }: { soloLectura?: bo
         onEditar={soloLectura ? undefined : editar}
         onCobertura={soloLectura ? undefined : registrarCobertura}
         onEliminar={soloLectura ? undefined : pedirEliminar}
+        puedeModificar={puedeModificar}
       />
       <FormularioActividad
         abierto={form.abierto}
@@ -74,6 +79,9 @@ export function useGestorActividades({ soloLectura = false }: { soloLectura?: bo
   )
 
   return {
+    /** Puede registrar actividades nuevas (profesional y coordinador). */
+    puedeRegistrar: !soloLectura && puede('actividades.crear'),
+    puedeModificar,
     verDetalle: setDetalleId,
     nueva: () => setForm({ abierto: true, actividad: null }),
     editar,

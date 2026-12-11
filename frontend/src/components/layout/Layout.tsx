@@ -1,20 +1,32 @@
 import { clsx } from 'clsx'
-import { BarChart3, ClipboardList, FileText, Gauge, Menu, Settings2, X } from 'lucide-react'
+import { BarChart3, ClipboardList, FileText, Gauge, LogOut, Menu, Settings2, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
+import { toast } from 'sonner'
+import { useAuth } from '../../hooks/useAuth'
+import { useRealtimeActivities, type CambioDatos, type EstadoTiempoReal } from '../../hooks/useRealtimeActivities'
+import { SECCIONES } from '../../lib/permisos'
+import { Badge } from '../ui/Badge'
 
-const NAV = [
-  { to: '/', label: 'Dashboard', icono: BarChart3, fin: true },
-  { to: '/indicadores', label: 'Indicadores', icono: Gauge },
-  { to: '/actividades', label: 'Actividades', icono: ClipboardList },
-  { to: '/informes', label: 'Informes trimestrales', icono: FileText },
-  { to: '/configuracion', label: 'Metas y catálogos', icono: Settings2 },
-]
+const ICONOS: Record<(typeof SECCIONES)[number]['ruta'], LucideIcon> = {
+  '/': BarChart3,
+  '/indicadores': Gauge,
+  '/actividades': ClipboardList,
+  '/informes': FileText,
+  '/configuracion': Settings2,
+}
 
 function Navegacion({ onNavegar }: { onNavegar?: () => void }) {
+  const { puede } = useAuth()
+  const visibles = SECCIONES.filter((s) => puede(s.permiso)).map((s) => ({
+    to: s.ruta,
+    label: s.etiqueta,
+    icono: ICONOS[s.ruta],
+    fin: s.ruta === '/',
+  }))
   return (
     <nav className="flex flex-col gap-0.5 px-3" aria-label="Principal">
-      {NAV.map(({ to, label, icono: Icono, fin }) => (
+      {visibles.map(({ to, label, icono: Icono, fin }) => (
         <NavLink
           key={to}
           to={to}
@@ -49,9 +61,78 @@ function Marca() {
   )
 }
 
+const TEXTO_ESTADO: Record<EstadoTiempoReal, string> = {
+  en_vivo: 'En vivo',
+  conectando: 'Conectando…',
+  reconectando: 'Reconectando…',
+  desconectado: 'Sin conexión en vivo',
+}
+
+/** Estado de la sincronización en tiempo real (Supabase Realtime o eventos de la API). */
+function IndicadorTiempoReal({ estado, ultimoCambio }: { estado: EstadoTiempoReal; ultimoCambio: CambioDatos | null }) {
+  const hora = ultimoCambio ? new Date(ultimoCambio.en).toLocaleTimeString('es-CO') : null
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 text-xs text-gray-500"
+      role="status"
+      aria-live="polite"
+      data-estado={estado}
+      title={
+        estado === 'en_vivo'
+          ? `Los datos se actualizan solos cuando alguien registra o modifica información.${hora ? ` Último cambio: ${hora}.` : ''}`
+          : 'Los datos se actualizarán al recuperar la conexión.'
+      }
+    >
+      <span
+        className={clsx(
+          'size-2 rounded-full',
+          estado === 'en_vivo' ? 'bg-brand-600' : estado === 'reconectando' ? 'bg-amber-500' : 'bg-gray-300',
+        )}
+        aria-hidden
+      />
+      {TEXTO_ESTADO[estado]}
+    </span>
+  )
+}
+
+function PanelUsuario({ estadoVivo, ultimoCambio }: { estadoVivo: EstadoTiempoReal; ultimoCambio: CambioDatos | null }) {
+  const { usuario, cerrarSesion } = useAuth()
+  const [saliendo, setSaliendo] = useState(false)
+  if (!usuario) return null
+  async function salir() {
+    setSaliendo(true)
+    await cerrarSesion()
+    toast.success('Sesión cerrada.')
+  }
+  return (
+    <div className="border-t border-gray-100 px-4 py-3">
+      <IndicadorTiempoReal estado={estadoVivo} ultimoCambio={ultimoCambio} />
+      <div className="mt-2.5">
+        <p className="truncate text-sm font-medium text-gray-900" data-testid="usuario-nombre">
+          {usuario.nombre}
+        </p>
+        <p className="truncate text-xs text-gray-500">{usuario.email}</p>
+        <Badge tono="verde" className="mt-1.5" data-testid="usuario-rol">
+          {usuario.rol_nombre}
+        </Badge>
+      </div>
+      <button
+        type="button"
+        onClick={salir}
+        disabled={saliendo}
+        className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+      >
+        <LogOut className="size-4" aria-hidden />
+        Cerrar sesión
+      </button>
+    </div>
+  )
+}
+
 export function Layout() {
   const [menuAbierto, setMenuAbierto] = useState(false)
   const { pathname } = useLocation()
+  const { estado: estadoVivo, ultimoCambio } = useRealtimeActivities()
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -67,20 +148,23 @@ export function Layout() {
         <div className="flex-1 overflow-y-auto py-4">
           <Navegacion />
         </div>
-        <p className="border-t border-gray-100 px-5 py-3 text-xs text-gray-400">RETO D · Grupo 7</p>
+        <PanelUsuario estadoVivo={estadoVivo} ultimoCambio={ultimoCambio} />
       </aside>
 
       {/* Barra superior (móvil) */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-gray-200 bg-white px-4 lg:hidden">
         <Marca />
-        <button
-          type="button"
-          onClick={() => setMenuAbierto(true)}
-          className="rounded-md p-2 text-gray-600 hover:bg-gray-100"
-          aria-label="Abrir menú"
-        >
-          <Menu className="size-5" />
-        </button>
+        <div className="flex items-center gap-2">
+          <IndicadorTiempoReal estado={estadoVivo} ultimoCambio={ultimoCambio} />
+          <button
+            type="button"
+            onClick={() => setMenuAbierto(true)}
+            className="rounded-md p-2 text-gray-600 hover:bg-gray-100"
+            aria-label="Abrir menú"
+          >
+            <Menu className="size-5" />
+          </button>
+        </div>
       </header>
 
       {menuAbierto && (
@@ -98,9 +182,10 @@ export function Layout() {
                 <X className="size-5" />
               </button>
             </div>
-            <div className="py-4">
+            <div className="flex-1 overflow-y-auto py-4">
               <Navegacion onNavegar={() => setMenuAbierto(false)} />
             </div>
+            <PanelUsuario estadoVivo={estadoVivo} ultimoCambio={ultimoCambio} />
           </div>
         </div>
       )}

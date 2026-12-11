@@ -62,6 +62,9 @@ export interface Actividad {
   total_fichas: number
   creado_en: string
   actualizado_en: string
+  /** Usuario que registró la actividad (null en el histórico cargado antes del control de acceso). */
+  creado_por: string | null
+  creado_por_nombre: string | null
 }
 export interface ActividadIn {
   nombre: string
@@ -198,4 +201,24 @@ export interface Filtros {
   trimestre: number | null
   dimension_id: number | null
   coordinacion_id: number | null
+}
+
+export interface UsuarioDemo {
+  rol: import('../lib/permisos').Rol
+  rol_nombre: string
+  nombre: string
+  email: string
+  password: string
+}
+
+export interface AuthConfig {
+  modo: 'local' | 'supabase'
+  demo: UsuarioDemo[]
+}
+
+export interface SesionLocal {
+  access_token: string
+  token_type: 'bearer'
+  expira_en: string
+  usuario: import('../lib/permisos').Usuario
 }

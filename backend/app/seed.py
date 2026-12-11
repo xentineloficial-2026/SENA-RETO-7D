@@ -1,18 +1,39 @@
-"""Datos semilla: catálogos, metas y 44 actividades de ejemplo (2025-Q1 a 2026-Q4).
+"""Datos semilla: catálogos, metas, 44 actividades de ejemplo (2025-Q1 a 2026-Q4) y usuarios demo.
 
 Uso manual:
     python -m app.seed            # siembra solo si la base está vacía
     python -m app.seed --reset    # borra todo y vuelve a sembrar
+    python -m app.seed --sql      # imprime los mismos datos como SQL (genera sql/seed.sql para Supabase)
 """
 
 import sys
+import uuid
 from datetime import date
+from functools import lru_cache
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .models import Actividad, Cobertura, Coordinacion, Dimension, Meta, ProgramaFormacion, TipoActividad
+from .models import (
+    Actividad,
+    Cobertura,
+    Coordinacion,
+    CredencialLocal,
+    Dimension,
+    Meta,
+    Perfil,
+    ProgramaFormacion,
+    TipoActividad,
+)
 from .periodos import trimestre_de
+
+# Usuarios de demostración, uno por rol. La contraseña es DEMO_PASSWORD (config.py).
+# En modo local se crean con la semilla; en Supabase los crea ci/deploy-supabase.sh.
+USUARIOS_DEMO = [
+    {"rol": "profesional", "nombre": "Laura Gómez", "email": "profesional.demo@example.com"},
+    {"rol": "coordinador", "nombre": "Andrés Rojas", "email": "coordinador.demo@example.com"},
+    {"rol": "directivo", "nombre": "Marta Herrera", "email": "directivo.demo@example.com"},
+]
 
 DIMENSIONES = [
     ("Salud", "Promoción de la salud física y mental, prevención de riesgos y autocuidado."),
@@ -303,6 +324,105 @@ def sembrar(db: Session) -> None:
     db.commit()
 
 
+@lru_cache
+def _hash_demo(password: str) -> str:
+    # Un solo cálculo por proceso: la contraseña demo es pública y scrypt es costoso a propósito.
+    from .auth import hash_password
+
+    return hash_password(password)
+
+
+def sembrar_usuarios_demo(db: Session, password: str) -> int:
+    """Crea (o actualiza la contraseña de) los usuarios demo del modo local. Devuelve cuántos creó."""
+    from .auth import verificar_password
+
+    hash_demo = _hash_demo(password)
+    creados = 0
+    for u in USUARIOS_DEMO:
+        perfil = db.scalar(select(Perfil).where(func.lower(Perfil.email) == u["email"]))
+        if perfil is None:
+            perfil = Perfil(id=str(uuid.uuid4()), email=u["email"], nombre=u["nombre"], role=u["rol"])
+            db.add(perfil)
+            db.flush()
+            creados += 1
+        cred = db.get(CredencialLocal, perfil.id)
+        if cred is None:
+            db.add(CredencialLocal(perfil_id=perfil.id, password_hash=hash_demo))
+        elif cred.password_hash != hash_demo and not verificar_password(password, cred.password_hash):
+            cred.password_hash = hash_demo
+    db.commit()
+    return creados
+
+
+def _q(v: str | None) -> str:
+    return "null" if v is None else "'" + v.replace("'", "''") + "'"
+
+
+def generar_sql() -> str:
+    """Los mismos datos semilla en SQL idempotente para el SQL Editor de Supabase (sql/seed.sql)."""
+    l: list[str] = [
+        "-- =====================================================================",
+        "-- Datos semilla - Bienestar al Aprendiz (RETO D)",
+        "-- GENERADO con `python -m app.seed --sql` desde backend/app/seed.py: no lo edite a mano.",
+        "-- Idempotente: puede ejecutarse varias veces sin duplicar registros.",
+        "-- Los usuarios demo NO se crean aquí: los crea ci/deploy-supabase.sh con la API de Supabase Auth.",
+        "-- =====================================================================",
+        "",
+        "begin;",
+        "",
+        "-- Dimensiones de bienestar",
+    ]
+    for nombre, desc in DIMENSIONES:
+        l.append(f"insert into public.dimensiones (nombre, descripcion, activo) values ({_q(nombre)}, {_q(desc)}, true) "
+                 "on conflict (nombre) do nothing;")
+    l += ["", "-- Tipos de actividad"]
+    for nombre in TIPOS:
+        l.append(f"insert into public.tipos_actividad (nombre, activo) values ({_q(nombre)}, true) on conflict (nombre) do nothing;")
+    l += ["", "-- Coordinaciones académicas y programas de formación"]
+    nombres_programa: dict[str, str] = {}
+    for coord, progs in COORDINACIONES.items():
+        l.append(f"insert into public.coordinaciones (nombre, activo) values ({_q(coord)}, true) on conflict (nombre) do nothing;")
+        for codigo, nombre, nivel in progs:
+            nombres_programa[codigo] = nombre
+            l.append(
+                "insert into public.programas_formacion (nombre, nivel, coordinacion_id, activo) "
+                f"select {_q(nombre)}, {_q(nivel)}, c.id, true from public.coordinaciones c where c.nombre = {_q(coord)} "
+                "on conflict (nombre) do nothing;"
+            )
+    l += ["", "-- Actividades (solo las que ya ocurrieron) y su población impactada"]
+    for fecha_txt, nombre, objetivo, dim, tipo, responsable, lugar, cobertura in ACTIVIDADES:
+        fecha = date.fromisoformat(fecha_txt)
+        f = f"date '{fecha_txt}'"
+        l.append(
+            "insert into public.actividades (nombre, objetivo, dimension_id, tipo_actividad_id, fecha, anio, trimestre, "
+            "responsable, lugar, creado_en, actualizado_en)\n"
+            f"select {_q(nombre)}, {_q(objetivo)}, d.id, t.id, {f}, {fecha.year}, {trimestre_de(fecha)}, "
+            f"{_q(responsable)}, {_q(lugar)}, now(), now()\n"
+            f"from public.dimensiones d, public.tipos_actividad t where d.nombre = {_q(dim)} and t.nombre = {_q(tipo)} "
+            f"and {f} <= current_date\n"
+            f"and not exists (select 1 from public.actividades a where lower(a.nombre) = lower({_q(nombre)}) and a.fecha = {f});"
+        )
+        for codigo, aprendices, fichas in cobertura:
+            l.append(
+                "insert into public.coberturas (actividad_id, coordinacion_id, programa_id, aprendices, fichas) "
+                f"select a.id, p.coordinacion_id, p.id, {aprendices}, {fichas} "
+                "from public.actividades a, public.programas_formacion p "
+                f"where a.nombre = {_q(nombre)} and a.fecha = {f} and p.nombre = {_q(nombres_programa[codigo])} "
+                "on conflict (actividad_id, programa_id) do nothing;"
+            )
+    l += ["", "-- Metas trimestrales por dimensión"]
+    for anio in (2025, 2026):
+        for trimestre in (1, 2, 3, 4):
+            for dim, (m_act, m_apr) in METAS.items():
+                l.append(
+                    "insert into public.metas (anio, trimestre, dimension_id, meta_actividades, meta_aprendices) "
+                    f"select {anio}, {trimestre}, d.id, {m_act}, {m_apr} from public.dimensiones d where d.nombre = {_q(dim)} "
+                    "on conflict (anio, trimestre, dimension_id) do nothing;"
+                )
+    l += ["", "commit;", ""]
+    return "\n".join(l)
+
+
 def sembrar_si_vacio(db: Session) -> bool:
     if not base_vacia(db):
         return False
@@ -319,6 +439,11 @@ def reiniciar(db: Session) -> None:
 
 
 if __name__ == "__main__":  # pragma: no cover
+    if "--sql" in sys.argv:
+        sys.stdout.write(generar_sql())
+        sys.exit(0)
+
+    from .config import get_settings
     from .database import SessionLocal, inicializar_esquema
 
     inicializar_esquema()
@@ -328,3 +453,6 @@ if __name__ == "__main__":  # pragma: no cover
         inicializar_esquema()
     with SessionLocal() as sesion:
         print("Datos semilla cargados." if sembrar_si_vacio(sesion) else "La base ya tenía datos; no se sembró.")
+        if get_settings().auth_mode == "local":
+            sembrar_usuarios_demo(sesion, get_settings().demo_password)
+            print("Usuarios demo listos: " + ", ".join(u["email"] for u in USUARIOS_DEMO))

@@ -3,6 +3,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
+from ..auth import Usuario, requiere
 from ..database import get_db
 from ..schemas import ActividadesPagina, ActividadIn, ActividadOut, CoberturasIn
 from ..services import actividades as svc
@@ -22,6 +23,7 @@ def listar(
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=200)] = 10,
     db: Session = Depends(get_db),
+    _: Usuario = Depends(requiere("actividades.ver")),
 ):
     filas = consultar(db, f)
     claves = {
@@ -48,18 +50,23 @@ def listar(
 
 
 @router.get("/{actividad_id}", response_model=ActividadOut, summary="Detalle de una actividad")
-def detalle(actividad_id: int, db: Session = Depends(get_db)):
+def detalle(actividad_id: int, db: Session = Depends(get_db), _: Usuario = Depends(requiere("actividades.ver"))):
     return svc.serializar(svc.obtener(db, actividad_id))
 
 
 @router.post("", response_model=ActividadOut, status_code=status.HTTP_201_CREATED, summary="Registrar actividad (HU-01)")
-def crear(datos: ActividadIn, db: Session = Depends(get_db)):
-    return svc.serializar(svc.crear(db, datos))
+def crear(datos: ActividadIn, db: Session = Depends(get_db), usuario: Usuario = Depends(requiere("actividades.crear"))):
+    return svc.serializar(svc.crear(db, datos, usuario))
 
 
 @router.put("/{actividad_id}", response_model=ActividadOut, summary="Actualizar actividad")
-def actualizar(actividad_id: int, datos: ActividadIn, db: Session = Depends(get_db)):
-    return svc.serializar(svc.actualizar(db, actividad_id, datos))
+def actualizar(
+    actividad_id: int,
+    datos: ActividadIn,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(requiere("actividades.crear")),
+):
+    return svc.serializar(svc.actualizar(db, actividad_id, datos, usuario))
 
 
 @router.put(
@@ -67,11 +74,16 @@ def actualizar(actividad_id: int, datos: ActividadIn, db: Session = Depends(get_
     response_model=ActividadOut,
     summary="Registrar / actualizar la población impactada (HU-02)",
 )
-def registrar_cobertura(actividad_id: int, datos: CoberturasIn, db: Session = Depends(get_db)):
-    return svc.serializar(svc.reemplazar_coberturas(db, actividad_id, datos.coberturas))
+def registrar_cobertura(
+    actividad_id: int,
+    datos: CoberturasIn,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(requiere("actividades.crear")),
+):
+    return svc.serializar(svc.reemplazar_coberturas(db, actividad_id, datos.coberturas, usuario))
 
 
 @router.delete("/{actividad_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Eliminar actividad")
-def eliminar(actividad_id: int, db: Session = Depends(get_db)):
-    svc.eliminar(db, actividad_id)
+def eliminar(actividad_id: int, db: Session = Depends(get_db), usuario: Usuario = Depends(requiere("actividades.crear"))):
+    svc.eliminar(db, actividad_id, usuario)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

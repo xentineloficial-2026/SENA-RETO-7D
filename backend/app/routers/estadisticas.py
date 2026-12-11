@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
+from ..auth import Usuario, requiere
 from ..database import get_db
 from ..errores import ErrorNegocio
 from ..models import Coordinacion, Dimension, TipoActividad
@@ -21,6 +22,7 @@ def estadisticas(
     ranking_por: Literal["aprendices", "fichas"] = "aprendices",
     top: Annotated[int, Query(ge=1, le=50)] = 10,
     db: Session = Depends(get_db),
+    _: Usuario = Depends(requiere("indicadores.ver")),
 ):
     return cons.resumen(db, f, ranking_por, top)
 
@@ -33,6 +35,7 @@ def informe_trimestral(
     coordinacion_id: Annotated[int | None, Query(gt=0)] = None,
     tipo_actividad_id: Annotated[int | None, Query(gt=0)] = None,
     db: Session = Depends(get_db),
+    _: Usuario = Depends(requiere("informes.ver")),
 ):
     filtros_aplicados: dict[str, str] = {}
     for clave, modelo, valor in (

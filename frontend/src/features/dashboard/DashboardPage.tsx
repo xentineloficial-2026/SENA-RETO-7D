@@ -1,7 +1,6 @@
 import { Activity, Calculator, Layers, Users, UsersRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { useEstadisticas } from '../../api/hooks'
 import { BarrasHorizontales } from '../../components/charts/BarrasHorizontales'
 import { ColumnasTrimestre } from '../../components/charts/ColumnasTrimestre'
 import { RankingActividades } from '../../components/charts/RankingActividades'
@@ -13,7 +12,9 @@ import { Cargando, ErrorCarga, Vacio } from '../../components/ui/Feedback'
 import { KpiTile } from '../../components/ui/KpiTile'
 import { Segmented } from '../../components/ui/Segmented'
 import { useFiltros } from '../../context/FiltrosContext'
-import { fmtDec, fmtNum, nombreCortoCoordinacion, variacion } from '../../lib/format'
+import { useAuth } from '../../hooks/useAuth'
+import { useQuarterlyMetrics } from '../../hooks/useQuarterlyMetrics'
+import { fmtDec, fmtNum, nombreCortoCoordinacion } from '../../lib/format'
 import { useGestorActividades } from '../actividades/useGestorActividades'
 
 /** HU-05: dashboard analítico con filtros dinámicos y gráficos interactivos. */
@@ -23,11 +24,15 @@ export function DashboardPage() {
   const [metDim, setMetDim] = useState<Metrica>('aprendices')
   const [metTrim, setMetTrim] = useState<Metrica>('aprendices')
   const [metCoord, setMetCoord] = useState<Metrica>('aprendices')
-  const { data, isLoading, error, refetch, isFetching } = useEstadisticas(filtros, rankingPor, 10)
+  const { datos: data, resumen, cargando: isLoading, error, recargar: refetch, actualizando: isFetching } =
+    useQuarterlyMetrics(filtros, { rankingPor, top: 10 })
   const gestor = useGestorActividades({ soloLectura: true })
+  const { puede } = useAuth()
+  const verDetalle = puede('actividades.ver') ? gestor.verDetalle : undefined
 
   const t = data?.totales
   const c = data?.comparativo ?? null
+  const v = resumen?.variaciones
 
   return (
     <>
@@ -48,14 +53,14 @@ export function DashboardPage() {
               etiqueta="Actividades"
               valor={fmtNum(t.actividades)}
               icono={<Activity className="size-4" />}
-              delta={c ? variacion(t.actividades, c.actividades) : undefined}
+              delta={c ? v?.actividades : undefined}
               periodoComparado={c?.periodo}
             />
             <KpiTile
               etiqueta="Aprendices impactados"
               valor={fmtNum(t.aprendices)}
               icono={<Users className="size-4" />}
-              delta={c ? variacion(t.aprendices, c.aprendices) : undefined}
+              delta={c ? v?.aprendices : undefined}
               periodoComparado={c?.periodo}
               ayuda="Suma de participaciones registradas en la cobertura de cada actividad."
             />
@@ -63,7 +68,7 @@ export function DashboardPage() {
               etiqueta="Fichas impactadas"
               valor={fmtNum(t.fichas)}
               icono={<Layers className="size-4" />}
-              delta={c ? variacion(t.fichas, c.fichas) : undefined}
+              delta={c ? v?.fichas : undefined}
               periodoComparado={c?.periodo}
             />
             <KpiTile
@@ -120,7 +125,7 @@ export function DashboardPage() {
               <div className="mt-4 grid gap-4 xl:grid-cols-2">
                 <Card
                   titulo="Ranking de actividades"
-                  subtitulo="Top 10 por impacto · clic para ver el detalle"
+                  subtitulo={verDetalle ? 'Top 10 por impacto · clic para ver el detalle' : 'Top 10 por impacto'}
                   sinPadding
                   acciones={
                     <Segmented
@@ -134,7 +139,7 @@ export function DashboardPage() {
                     />
                   }
                 >
-                  <RankingActividades datos={data.ranking} criterio={rankingPor} onSeleccionar={gestor.verDetalle} />
+                  <RankingActividades datos={data.ranking} criterio={rankingPor} onSeleccionar={verDetalle} />
                 </Card>
                 <div className="space-y-4">
                   <Card

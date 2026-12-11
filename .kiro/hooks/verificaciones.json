@@ -24,6 +24,18 @@
       },
       "timeout": 180,
       "enabled": true
+    },
+    {
+      "name": "scripts-ci-al-guardar",
+      "description": "Al guardar un script de despliegue o verificación de Supabase (ci/) ejecuta sus pruebas con un Supabase simulado. Solo verifica: no se conecta a ningún proyecto real.",
+      "trigger": "PostFileSave",
+      "matcher": "ci[\\\\/].*\\.(js|mjs|sh)$",
+      "action": {
+        "type": "command",
+        "command": "node scripts/verificar.mjs ci"
+      },
+      "timeout": 120,
+      "enabled": true
     }
   ]
 }

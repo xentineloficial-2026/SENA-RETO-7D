@@ -17,7 +17,9 @@ inclusion: always
 | Datos en cliente | TanStack Query 5 | 5.x |
 | Gráficos | Recharts 3 | 3.x |
 | Exportación | jsPDF 4 + jspdf-autotable 5 (PDF) · write-excel-file 4 (Excel) | — |
-| Pruebas | pytest + httpx (API) · Vitest (frontend) | pytest 8, Vitest 5 |
+| Autenticación | Supabase Auth (`@supabase/supabase-js` 2) · PyJWT 2 con `[crypto]` (validación JWKS) | supabase-js 2.120, PyJWT 2.8 |
+| Tiempo real | Supabase Realtime (`postgres_changes`) · SSE de la API en modo local | — |
+| Pruebas | pytest + httpx (API) · Vitest + Testing Library (frontend) · Playwright (E2E) · node:test (scripts) | pytest 8, Vitest 5, Playwright 1.63 |
 
 No se usa SheetJS (`xlsx`) desde npm: la versión publicada allí tiene vulnerabilidades sin corregir.
 Tampoco ExcelJS, que arrastra dependencias con vulnerabilidades altas.
@@ -56,8 +58,12 @@ Tampoco ExcelJS, que arrastra dependencias con vulnerabilidades altas.
 ## Seguridad y datos
 
 - No se almacenan datos personales de aprendices; solo cantidades agregadas.
-- Con PostgreSQL, la API activa Row Level Security en todas las tablas al iniciar (protege la API
-  REST pública de Supabase). La API se conecta con el rol propietario.
+- Todas las rutas de la API, salvo `/api/health`, `/api/auth/config` y `/api/auth/login`, exigen un token válido;
+  cada una declara su permiso con `Depends(requiere("permiso"))`. El rol se lee de `profiles`, nunca del token.
+- En Supabase, `sql/002_rls.sql` aplica la misma matriz por rol con RLS; `anon` no accede a nada.
+  El rol se asigna con `app_metadata.role` (solo administradores), nunca con `user_metadata`.
+- El frontend solo usa la clave pública (anon / publishable). La `service_role` / `sb_secret_` solo se usa en
+  `ci/deploy-supabase.sh` y nunca se versiona.
 - Nunca se versionan `.env`, bases de datos locales ni credenciales. Solo `.env.example`.
 - CORS restringido a los orígenes de `CORS_ORIGINS`.
 
@@ -67,8 +73,11 @@ Tampoco ExcelJS, que arrastra dependencias con vulnerabilidades altas.
 - Las pruebas de API usan una base nueva con los datos semilla en cada prueba (fixture `client`).
   `TEST_DATABASE_URL` permite correrlas contra PostgreSQL.
 - La exportación se prueba generando los archivos reales (PDF y XLSX) en `exportar.test.ts`.
-- Antes de integrar: `pytest`, `npm run typecheck`, `npm test` y `npm run build` deben pasar
-  (`node scripts/verificar.mjs todo` o el CI).
+- Los permisos se prueban como matriz endpoint × rol (`test_auth_roles.py`) y las políticas RLS con
+  `ci/test-rls.sql`. Las pruebas E2E (`specs/acceptance-tests.spec.ts`) recorren login, roles, PA-01…PA-06
+  y la sincronización en tiempo real con dos navegadores.
+- Antes de integrar: `pytest`, `npm run typecheck`, `npm test`, `npm run build` y `npm run test:e2e` deben pasar
+  (`node scripts/verificar.mjs completo` o el CI).
 
 ## Dependencias
 

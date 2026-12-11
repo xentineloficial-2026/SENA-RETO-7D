@@ -11,9 +11,15 @@ const TONOS: Record<Tono, string> = {
   azul: 'bg-sky-50 text-sky-800 ring-sky-200',
 }
 
-export function Badge({ tono = 'gris', children, className }: { tono?: Tono; children: ReactNode; className?: string }) {
+export function Badge({
+  tono = 'gris',
+  children,
+  className,
+  ...rest
+}: { tono?: Tono; children: ReactNode; className?: string; 'data-testid'?: string }) {
   return (
     <span
+      {...rest}
       className={clsx(
         'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset',
         TONOS[tono],

@@ -13,6 +13,8 @@ interface Props {
   onEditar?: (a: Actividad) => void
   onCobertura?: (a: Actividad) => void
   onEliminar?: (a: Actividad) => void
+  /** Si el usuario puede modificar la actividad abierta (regla de propiedad por rol). */
+  puedeModificar?: (a: Actividad) => boolean
 }
 
 function Dato({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
@@ -24,8 +26,12 @@ function Dato({ etiqueta, children }: { etiqueta: string; children: React.ReactN
   )
 }
 
-export function DetalleActividad({ id, onCerrar, onEditar, onCobertura, onEliminar }: Props) {
+export function DetalleActividad({ id, onCerrar, onEditar, onCobertura, onEliminar, puedeModificar }: Props) {
   const { data: a, isLoading, error, refetch } = useActividad(id)
+  const modificable = !!a && (puedeModificar?.(a) ?? true)
+  const editar = modificable ? onEditar : undefined
+  const cobertura = modificable ? onCobertura : undefined
+  const eliminar = modificable ? onEliminar : undefined
 
   return (
     <Modal
@@ -35,20 +41,20 @@ export function DetalleActividad({ id, onCerrar, onEditar, onCobertura, onElimin
       titulo={a?.nombre ?? 'Detalle de la actividad'}
       subtitulo={a ? `${a.dimension} · ${a.tipo_actividad}` : undefined}
       pie={
-        a && (onEditar || onCobertura || onEliminar) ? (
+        a && (editar || cobertura || eliminar) ? (
           <>
-            {onEliminar && (
-              <Button variante="fantasma" className="mr-auto text-red-600 hover:bg-red-50 hover:text-red-700" icono={<Trash2 className="size-4" />} onClick={() => onEliminar(a)}>
+            {eliminar && (
+              <Button variante="fantasma" className="mr-auto text-red-600 hover:bg-red-50 hover:text-red-700" icono={<Trash2 className="size-4" />} onClick={() => eliminar(a)}>
                 Eliminar
               </Button>
             )}
-            {onCobertura && (
-              <Button icono={<Users className="size-4" />} onClick={() => onCobertura(a)}>
+            {cobertura && (
+              <Button icono={<Users className="size-4" />} onClick={() => cobertura(a)}>
                 Cobertura
               </Button>
             )}
-            {onEditar && (
-              <Button variante="primario" icono={<Pencil className="size-4" />} onClick={() => onEditar(a)}>
+            {editar && (
+              <Button variante="primario" icono={<Pencil className="size-4" />} onClick={() => editar(a)}>
                 Editar
               </Button>
             )}
@@ -71,6 +77,8 @@ export function DetalleActividad({ id, onCerrar, onEditar, onCobertura, onElimin
             <Dato etiqueta="Dimensión">{a.dimension}</Dato>
             <Dato etiqueta="Responsable">{a.responsable ?? '—'}</Dato>
             <Dato etiqueta="Lugar">{a.lugar ?? '—'}</Dato>
+            <Dato etiqueta="Registrada por">{a.creado_por_nombre ?? 'Carga histórica'}</Dato>
+            <Dato etiqueta="Última modificación">{fmtFechaHora(a.actualizado_en)}</Dato>
             <div className="sm:col-span-3">
               <Dato etiqueta="Objetivo">{a.objetivo}</Dato>
             </div>
@@ -81,8 +89,8 @@ export function DetalleActividad({ id, onCerrar, onEditar, onCobertura, onElimin
             {a.coberturas.length === 0 ? (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
                 Esta actividad aún no tiene cobertura registrada.
-                {onCobertura && (
-                  <Button tamano="sm" onClick={() => onCobertura(a)}>
+                {cobertura && (
+                  <Button tamano="sm" onClick={() => cobertura(a)}>
                     Registrar ahora
                   </Button>
                 )}

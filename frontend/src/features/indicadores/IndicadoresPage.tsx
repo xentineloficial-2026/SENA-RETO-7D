@@ -2,7 +2,6 @@ import { clsx } from 'clsx'
 import { ArrowDown, ArrowUp, ArrowUpDown, Info } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { useEstadisticas } from '../../api/hooks'
 import type { Grupo, ItemCumplimiento, PuntoTrimestre } from '../../api/types'
 import { FiltrosGlobales } from '../../components/FiltrosGlobales'
 import { Encabezado } from '../../components/layout/Layout'
@@ -12,6 +11,7 @@ import { KpiTile } from '../../components/ui/KpiTile'
 import { Meter } from '../../components/ui/Meter'
 import { Segmented } from '../../components/ui/Segmented'
 import { useFiltros } from '../../context/FiltrosContext'
+import { useQuarterlyMetrics } from '../../hooks/useQuarterlyMetrics'
 import { fmtDec, fmtNum, fmtPct } from '../../lib/format'
 
 type Vista = 'trimestre' | 'dimension' | 'coordinacion'
@@ -34,7 +34,8 @@ type ColOrden = 'nombre' | 'actividades' | 'aprendices' | 'fichas' | 'promedio_a
 /** HU-04: indicadores de gestión desglosados por trimestre, dimensión y coordinación. */
 export function IndicadoresPage() {
   const { filtros, setFiltro, setFiltros } = useFiltros()
-  const { data, isLoading, error, refetch, isFetching } = useEstadisticas(filtros)
+  const { datos: data, resumen, cargando: isLoading, error, recargar: refetch, actualizando: isFetching } =
+    useQuarterlyMetrics(filtros)
   const [vista, setVista] = useState<Vista>('dimension')
   const [orden, setOrden] = useState<{ col: ColOrden; dir: 'asc' | 'desc' } | null>(null)
 
@@ -76,7 +77,7 @@ export function IndicadoresPage() {
   }, [data, vista, orden, setFiltro, setFiltros])
 
   const t = data?.totales
-  const cumplimientoTotal = data?.cumplimiento.total?.cumplimiento_aprendices_pct ?? null
+  const cumplimientoTotal = resumen?.cumplimiento.aprendicesPct ?? null
   const mostrarCumplimiento = vista === 'dimension' && data?.cumplimiento.disponible
 
   const columnas: { col: ColOrden; etiqueta: string; titulo?: string }[] = [
