@@ -1,0 +1,29 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "pruebas-backend-al-guardar",
+      "description": "Al guardar un archivo Python del backend (rutas, esquemas, servicios, modelos o pruebas) ejecuta las pruebas de la API. Solo verifica: no modifica archivos ni datos reales (usa una base temporal).",
+      "trigger": "PostFileSave",
+      "matcher": "backend[\\\\/](app|tests)[\\\\/].*\\.py$",
+      "action": {
+        "type": "command",
+        "command": "node scripts/verificar.mjs backend"
+      },
+      "timeout": 180,
+      "enabled": true
+    },
+    {
+      "name": "tipos-y-pruebas-frontend-al-guardar",
+      "description": "Al guardar un componente o servicio del frontend ejecuta la verificación de tipos de TypeScript y las pruebas de Vitest. Solo verifica: no modifica archivos.",
+      "trigger": "PostFileSave",
+      "matcher": "frontend[\\\\/]src[\\\\/].*\\.(ts|tsx)$",
+      "action": {
+        "type": "command",
+        "command": "node scripts/verificar.mjs frontend"
+      },
+      "timeout": 180,
+      "enabled": true
+    }
+  ]
+}

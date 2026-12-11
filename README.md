@@ -1,5 +1,7 @@
 # RETO D · Sistema de Consolidación e Informes Trimestrales de Bienestar al Aprendiz
 
+[![CI](https://github.com/xentineloficial-2026/SENA-RETO-7D/actions/workflows/ci.yml/badge.svg)](https://github.com/xentineloficial-2026/SENA-RETO-7D/actions/workflows/ci.yml)
+
 Aplicación web para registrar las actividades de Bienestar al Aprendiz y su población impactada, calcular
 indicadores de gestión automáticamente, visualizarlos en un dashboard interactivo y generar el informe
 trimestral en **PDF** y **Excel**, sin consolidar fuentes a mano.
@@ -43,6 +45,9 @@ siempre coinciden. Hay pruebas que lo verifican.
 ### Estructura de carpetas
 
 ```
+.kiro/                   # Metodología SDD con Kiro: steering, specs y hooks (ver sección 9)
+.github/workflows/ci.yml # Integración continua
+scripts/verificar.mjs    # Verificaciones locales (las usan los hooks de Kiro)
 backend/
   app/
     main.py              # FastAPI: CORS, rutas, creación de tablas y datos semilla al iniciar
@@ -211,6 +216,17 @@ cd frontend && npm test       # 17 pruebas (validación, PDF y Excel reales)
 
 Para correr las pruebas del backend contra PostgreSQL: `TEST_DATABASE_URL=postgresql+psycopg://usuario:clave@localhost:5432/bd_pruebas pytest`.
 
+Para correr todas las verificaciones de una vez (pruebas del backend y del frontend, verificación de tipos y compilación),
+desde la raíz del proyecto y con las dependencias ya instaladas:
+
+```bash
+node scripts/verificar.mjs todo
+```
+
+El mismo conjunto se ejecuta en **GitHub Actions** (`.github/workflows/ci.yml`) en cada push a `main` y en cada pull request:
+pruebas del backend con SQLite y con PostgreSQL 16, ejecución de `sql/schema_postgres.sql`, verificación de tipos,
+pruebas y compilación del frontend.
+
 ### Matriz de pruebas de aceptación
 
 | ID | Escenario | Verificación automática |
@@ -250,3 +266,22 @@ Los errores de validación responden `422` con `{"detail": "...", "errors": {"ca
 | Registro de actividad | Informe trimestral |
 |---|---|
 | ![Registro](docs/capturas/registro.png) | ![Informe](docs/capturas/informe.png) |
+
+## 9. Metodología SDD con Kiro
+
+El proyecto sigue los lineamientos de *Spec-Driven Development* del Anexo A del análisis de Fase 1. Para que Kiro
+cargue estos archivos, abra en Kiro la carpeta raíz del proyecto (la que contiene `.kiro/`).
+
+| Archivo | Contenido |
+|---|---|
+| [`.kiro/specs/reto-d-bienestar/requirements.md`](.kiro/specs/reto-d-bienestar/requirements.md) | Requisitos en formato EARS por historia de usuario, requisitos no funcionales, supuestos pendientes de aprobación y matriz HU → requisito → PA → prueba |
+| [`.kiro/specs/reto-d-bienestar/design.md`](.kiro/specs/reto-d-bienestar/design.md) | Arquitectura, modelo de datos y restricciones, reglas de consolidación, contratos de la API, flujos, errores, seguridad, ambientes y decisiones técnicas |
+| [`.kiro/specs/reto-d-bienestar/tasks.md`](.kiro/specs/reto-d-bienestar/tasks.md) | Plan de implementación por fases con requisitos y pruebas de cada tarea; tareas pendientes de decisión institucional |
+| [`.kiro/steering/product.md`](.kiro/steering/product.md) | Propósito, usuarios, historias, reglas de negocio y alcance |
+| [`.kiro/steering/tech.md`](.kiro/steering/tech.md) | Stack y versiones, convenciones de Python y TypeScript, validación, errores, seguridad, pruebas y dependencias |
+| [`.kiro/steering/structure.md`](.kiro/steering/structure.md) | Estructura de carpetas y reglas de ubicación por capa |
+| [`.kiro/steering/workflow.md`](.kiro/steering/workflow.md) | Flujo SDD, convenciones de Git, Definición de Terminado y verificaciones automáticas |
+| [`.kiro/hooks/verificaciones.json`](.kiro/hooks/verificaciones.json) | Hooks de solo verificación: al guardar archivos del backend ejecuta `pytest`; al guardar archivos del frontend, la verificación de tipos y Vitest |
+
+La especificación se formalizó después de la primera implementación y describe el comportamiento que verifican
+las pruebas. Desde ahora, todo cambio empieza por la spec (ver `workflow.md`).
